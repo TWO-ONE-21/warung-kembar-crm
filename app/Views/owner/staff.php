@@ -2,7 +2,6 @@
 
 <?= $this->section('content') ?>
 <div x-data="{ editModal: false, editItem: { id: 0, nama: '', email: '', role: 'cs' } }" class="space-y-6">
-    <!-- Ringkasan Akses Staff -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 shadow-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-300/70">Total Akun Staff</p>
@@ -19,7 +18,6 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Tambah Staff Baru -->
         <div class="lg:col-span-4 rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 shadow-sm h-fit">
             <h2 class="text-base font-extrabold text-forest-900 dark:text-white flex items-center gap-2">
                 <i class="bi bi-person-plus-fill text-limebrand-600"></i>
@@ -65,7 +63,6 @@
             </form>
         </div>
 
-        <!-- Daftar Akun Staff -->
         <div class="lg:col-span-8 rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 shadow-sm overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-100 dark:border-forest-800 flex items-center justify-between">
                 <div>
@@ -137,7 +134,6 @@
         </div>
     </div>
 
-    <!-- Modal Edit Staff -->
     <div x-show="editModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
         <div @click.outside="editModal = false" class="w-full max-w-md rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-700 p-6 shadow-2xl">
             <div class="flex items-center justify-between mb-4">

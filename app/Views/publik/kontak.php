@@ -21,7 +21,6 @@ $emailTo  = (string) ($p['contact_email'] ?? 'halo@warungkembar.id');
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Form Kontak Website -->
         <form action="<?= site_url('kontak/kirim') ?>" method="post"
               class="lg:col-span-7 rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-6 space-y-4 text-xs shadow-xs">
             <?= csrf_field() ?>
@@ -61,7 +60,6 @@ $emailTo  = (string) ($p['contact_email'] ?? 'halo@warungkembar.id');
             </button>
         </form>
 
-        <!-- Saluran Digital Resmi Warung Kembar -->
         <div class="lg:col-span-5 space-y-4 text-xs">
             <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-6 space-y-4 shadow-xs">
                 <h2 class="text-base font-extrabold text-forest-900 dark:text-white">Saluran Respon Cepat</h2>

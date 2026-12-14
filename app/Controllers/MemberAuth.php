@@ -131,7 +131,6 @@ class MemberAuth extends BaseController
             'pipeline_stage'     => 'prospek',
         ], true);
 
-        // Kirim notifikasi real-time ke Admin, Owner & CS saat ada member baru mendaftar!
         (new NotifikasiModel())->notifyStaff(
             'Member Baru Mendaftar',
             $nama . ' (@' . $username . ') baru bergabung sebagai member Warung Kembar.',

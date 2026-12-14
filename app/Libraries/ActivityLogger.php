@@ -7,11 +7,6 @@ use Throwable;
 
 class ActivityLogger
 {
-    /**
-     * Mencatat jejak audit aktivitas sistem.
-     * Mendukung signature modern ($action, $module, $description, array $actorOverride, array $changeMeta)
-     * maupun parameter tabel eksplisit ($targetTable, $targetId, $changes).
-     */
     public static function record(
         string $action,
         string $module,
@@ -95,7 +90,6 @@ class ActivityLogger
                 'created_at'   => date('Y-m-d H:i:s'),
             ]);
         } catch (Throwable $e) {
-            // Jangan gagalkan alur transaksi utama.
         }
     }
 }

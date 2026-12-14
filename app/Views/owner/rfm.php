@@ -79,7 +79,6 @@
         </div>
     </div>
 
-    <!-- Leaderboard Poin Member -->
     <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3 shadow-xs">
         <h2 class="font-extrabold text-sm"><i class="bi bi-trophy-fill text-amber-500 mr-1.5"></i> Leaderboard Member &amp; Poin Loyalitas</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">

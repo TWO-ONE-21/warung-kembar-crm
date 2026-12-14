@@ -7,7 +7,6 @@ $cnt    = $counts ?? ['terbuka' => 0, 'diproses' => 0, 'selesai' => 0];
 $flt    = $filters ?? ['status' => '', 'channel' => '', 'q' => ''];
 ?>
 <div class="space-y-6" x-data="{ showCreate: false }">
-    <!-- Ringkasan Status Komplain -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-4 shadow-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-300/70">Terbuka (Menunggu Respon)</p>
@@ -34,7 +33,6 @@ $flt    = $filters ?? ['status' => '', 'channel' => '', 'q' => ''];
         </button>
     </div>
 
-    <!-- Form Catat Komplain Lintas Saluran (WA / IG / Email) -->
     <form x-show="showCreate" x-cloak action="<?= site_url($prefix . '/komplain/simpan') ?>" method="post"
           class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-4 text-xs shadow-sm">
         <?= csrf_field() ?>
@@ -83,7 +81,6 @@ $flt    = $filters ?? ['status' => '', 'channel' => '', 'q' => ''];
         <button type="submit" class="px-5 py-2.5 rounded-xl bg-forest-900 dark:bg-limebrand-500 text-limebrand-500 dark:text-forest-900 font-extrabold">Buat Tiket Komplain</button>
     </form>
 
-    <!-- Filter -->
     <form method="get" class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-4 grid grid-cols-1 md:grid-cols-12 gap-3 text-xs items-end">
         <div class="md:col-span-5">
             <label class="block font-bold mb-1">Cari Tiket, Pelanggan, atau Invoice</label>
@@ -114,7 +111,6 @@ $flt    = $filters ?? ['status' => '', 'channel' => '', 'q' => ''];
         </div>
     </form>
 
-    <!-- Daftar Tiket -->
     <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full text-xs">

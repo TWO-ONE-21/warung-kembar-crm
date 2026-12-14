@@ -263,8 +263,6 @@ class OwnerController extends BaseController
             ->setBody($sql);
     }
 
-    // ==================== MANAJEMEN STAFF & KEAMANAN ====================
-
     public function staff(): string
     {
         $userModel = new UserModel();
@@ -435,8 +433,6 @@ class OwnerController extends BaseController
             'activeMenu' => 'log_aktivitas',
         ], $logModel->buildFilterViewData($filters, 150))));
     }
-
-    // ==================== OTOMATISASI & EMAIL ENGINE ====================
 
     public function otomatisasi(): string
     {

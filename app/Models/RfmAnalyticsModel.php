@@ -417,9 +417,6 @@ class RfmAnalyticsModel
         ];
     }
 
-    /**
-     * 4 Indikator Analisis Pelanggan & Penjualan Utama.
-     */
     public function getExecutiveIndicators(?array $matrix = null): array
     {
         $matrix ??= $this->getCustomerMatrix();

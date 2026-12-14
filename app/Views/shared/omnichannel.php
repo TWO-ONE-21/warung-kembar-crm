@@ -17,7 +17,6 @@ $flt    = $filters ?? ['channel' => '', 'status' => '', 'q' => ''];
         </button>
     </div>
 
-    <!-- Form Rekam Pesan dari Saluran Eksternal -->
     <form x-show="showManual" x-cloak action="<?= site_url($prefix . '/inbox/simpan') ?>" method="post"
           class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3.5 text-xs shadow-sm">
         <?= csrf_field() ?>
@@ -40,7 +39,6 @@ $flt    = $filters ?? ['channel' => '', 'status' => '', 'q' => ''];
         <button type="submit" class="px-5 py-2 rounded-xl bg-forest-900 dark:bg-limebrand-500 text-limebrand-500 dark:text-forest-900 font-extrabold">Masukkan ke Inbox</button>
     </form>
 
-    <!-- Filter -->
     <form method="get" class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-4 grid grid-cols-1 md:grid-cols-12 gap-3 text-xs items-end">
         <div class="md:col-span-5">
             <label class="block font-bold mb-1">Cari Pengirim / Isi Pesan</label>
@@ -71,7 +69,6 @@ $flt    = $filters ?? ['channel' => '', 'status' => '', 'q' => ''];
         </div>
     </form>
 
-    <!-- Daftar Pesan -->
     <div class="space-y-4">
         <?php if (empty($messages)): ?>
             <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-8 text-center text-xs text-slate-500">

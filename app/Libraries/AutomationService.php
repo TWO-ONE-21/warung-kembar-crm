@@ -9,14 +9,6 @@ use App\Models\ProfilTokoModel;
 
 class AutomationService
 {
-    /**
-     * Menjalankan 3 aturan otomasi E-CRM:
-     * 1. Ucapan Ulang Tahun + Voucher Spesial
-     * 2. Promo Kangen untuk pelanggan pasif >= N hari (default 30 hari)
-     * 3. Pengingat pembayaran pesanan online belum lunas & bon jatuh tempo
-     *
-     * @return array{ok: bool, skipped: bool, summary: array{birthday: int, winback: int, payment_reminder: int}}
-     */
     public function runDailyAutomation(bool $force = false, ?int $triggeredBy = null): array
     {
         $profilModel = new ProfilTokoModel();
@@ -39,7 +31,6 @@ class AutomationService
         $kuponModel  = new KuponModel();
         $namaToko    = (string) ($profilRow['nama_toko'] ?? 'Warung Kembar');
 
-        // 1. Ucapan Ulang Tahun Member Hari Ini
         if (! empty($cfg['birthday_enabled'])) {
             $bdayVoucher = (string) ($cfg['birthday_voucher_code'] ?? 'KEMBAR10');
             if (! $kuponModel->where('kode', $bdayVoucher)->where('aktif', 'Y')->first()) {
@@ -91,7 +82,6 @@ class AutomationService
             }
         }
 
-        // 2. Promo Win-Back Pelanggan Pasif >= N Hari (default 30 hari)
         if (! empty($cfg['winback_enabled'])) {
             $winDays    = max(7, (int) ($cfg['inactive_days'] ?? 30));
             $winVoucher = (string) ($cfg['winback_voucher_code'] ?? 'WINBACK10K');
@@ -153,9 +143,7 @@ class AutomationService
             }
         }
 
-        // 3. Pengingat Pembayaran Pesanan & Buku Bon Jatuh Tempo (H-3 s/d Terlambat)
         if (! empty($cfg['payment_reminder_enabled'])) {
-            // 3A. Pesanan transfer/qris belum dibayar
             $unpaidOrders = $db->table('pesanan p')
                 ->select('p.*, m.email AS member_email, m.nama AS member_nama')
                 ->join('members m', 'm.id = p.member_id', 'inner')
@@ -197,7 +185,6 @@ class AutomationService
                 }
             }
 
-            // 3B. Buku Bon Jatuh Tempo <= 3 hari / Terlambat
             $dueBons = $db->table('hutang_pelanggan h')
                 ->select('h.*, m.email AS member_email, m.nama AS member_nama')
                 ->join('members m', 'm.id = h.member_id', 'inner')
@@ -240,7 +227,6 @@ class AutomationService
             }
         }
 
-        // Simpan timestamp eksekusi terakhir
         $cfg['last_daily_run'] = $today;
         $cfg['last_run_at']    = date('Y-m-d H:i:s');
         if ($profilRow) {

@@ -23,7 +23,6 @@ $complaints   = $complaints ?? [];
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Kolom Kiri: Profil & Edit Pelanggan -->
         <div class="lg:col-span-5 space-y-5">
             <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-2.5 text-xs">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-forest-800">
@@ -40,7 +39,6 @@ $complaints   = $complaints ?? [];
                 <p class="text-slate-500 pt-1"><strong>Rekomendasi Tindakan:</strong> <?= esc($r['segment_action'] ?? '-') ?></p>
             </div>
 
-            <!-- Edit Data Lengkap Pelanggan -->
             <form action="<?= site_url($prefix . '/pelanggan/update/' . (int) $m['id']) ?>" method="post"
                   class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3 text-xs">
                 <?= csrf_field() ?>
@@ -101,7 +99,6 @@ $complaints   = $complaints ?? [];
                 <button type="submit" class="px-4 py-2.5 rounded-xl bg-forest-900 dark:bg-limebrand-500 text-limebrand-500 dark:text-forest-900 font-extrabold">Simpan Perubahan</button>
             </form>
 
-            <!-- Catat Interaksi Langsung -->
             <form action="<?= site_url($prefix . '/interaksi/simpan') ?>" method="post"
                   class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3 text-xs">
                 <?= csrf_field() ?>
@@ -139,9 +136,7 @@ $complaints   = $complaints ?? [];
             </form>
         </div>
 
-        <!-- Kolom Kanan: Riwayat Interaksi, Pesanan, Komplain & Bon -->
         <div class="lg:col-span-7 space-y-5">
-            <!-- Jejak Komunikasi Pelanggan -->
             <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3">
                 <h3 class="font-extrabold text-sm">Jejak Komunikasi &amp; Interaksi Pelanggan (<?= count($interactions) ?>)</h3>
                 <?php if (empty($interactions)): ?>
@@ -164,7 +159,6 @@ $complaints   = $complaints ?? [];
                 <?php endif; ?>
             </div>
 
-            <!-- Riwayat Pesanan -->
             <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3">
                 <h3 class="font-extrabold text-sm">Riwayat Pembelian / Pesanan (<?= count($orders ?? []) ?>)</h3>
                 <?php if (empty($orders)): ?>

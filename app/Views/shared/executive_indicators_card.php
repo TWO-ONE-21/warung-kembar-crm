@@ -9,7 +9,6 @@ $ind = $execIndicators ?? [
 $prefix = $routePrefix ?? 'owner';
 ?>
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <!-- Pelanggan Baru & Pelanggan Paling Aktif -->
     <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-4 shadow-xs text-xs">
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-forest-800 pb-3">
             <div>
@@ -43,7 +42,6 @@ $prefix = $routePrefix ?? 'owner';
         <?php endif; ?>
     </div>
 
-    <!-- Produk Paling Laku & Pelanggan Pasif >= 30 Hari -->
     <div class="space-y-6 text-xs">
         <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3 shadow-xs">
             <h3 class="font-extrabold text-sm text-forest-900 dark:text-white">Produk Paling Laku</h3>

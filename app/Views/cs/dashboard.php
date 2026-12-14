@@ -2,7 +2,6 @@
 
 <?= $this->section('content') ?>
 <div class="space-y-6">
-    <!-- Ringkasan Layanan CS & Sales -->
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 shadow-sm">
             <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-300/70">Total Pelanggan</p>

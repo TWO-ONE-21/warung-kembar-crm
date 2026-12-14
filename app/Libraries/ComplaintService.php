@@ -22,9 +22,6 @@ class ComplaintService
         return $digits;
     }
 
-    /**
-     * Mencocokkan pelapor dari WhatsApp / Instagram / Email ke 1 akun pelanggan (Member) yang sama.
-     */
     public function resolveMemberId(?int $memberId, ?string $email, ?string $phone, ?string $socialHandle = null): ?int
     {
         $memberModel = new MemberModel();
@@ -63,9 +60,6 @@ class ComplaintService
         return null;
     }
 
-    /**
-     * @return array{ok: bool, message: string, complaint_id?: int, nomor_tiket?: string}
-     */
     public function createTicket(array $payload, ?int $staffId = null): array
     {
         $judul     = trim((string) ($payload['judul'] ?? ''));
@@ -118,7 +112,6 @@ class ComplaintService
             'status'           => 'terbuka',
         ], true);
 
-        // Simpan pesan awal sebagai reply pertama agar thread percakapan terstruktur
         (new ComplaintReplyModel())->insert([
             'complaint_id' => $complaintId,
             'sender_type'  => $resolvedMemberId && ! $staffId ? 'member' : 'staff',
@@ -128,7 +121,6 @@ class ComplaintService
             'created_at'   => date('Y-m-d H:i:s'),
         ]);
 
-        // Catat juga ke riwayat interaksi jika terhubung ke member
         if ($resolvedMemberId) {
             (new InteractionModel())->insert([
                 'member_id'            => $resolvedMemberId,
@@ -140,7 +132,6 @@ class ComplaintService
             ]);
         }
 
-        // Notifikasi otomatis real-time ke Admin, Owner, dan CS
         $notif = new NotifikasiModel();
         $notif->notifyStaff(
             'Komplain Baru ' . $nomorTiket,
@@ -151,7 +142,6 @@ class ComplaintService
             site_url('cs/komplain/' . $complaintId)
         );
 
-        // Notifikasi konfirmasi otomatis ke member & email alert ke CS/Owner
         if ($resolvedMemberId) {
             $notif->notifyMember(
                 $resolvedMemberId,
@@ -200,9 +190,6 @@ class ComplaintService
         ];
     }
 
-    /**
-     * @return array{ok: bool, message: string}
-     */
     public function replyTicket(int $ticketId, string $senderType, int $senderId, string $senderName, string $pesan, ?string $newStatus = null): array
     {
         $model  = new ComplaintModel();
@@ -275,11 +262,6 @@ class ComplaintService
         return ['ok' => true, 'message' => 'Tanggapan & status komplain ' . $ticket['nomor_tiket'] . ' berhasil diperbarui.'];
     }
 
-    /**
-     * Menggabungkan tiket duplikat lintas saluran (mis. WA + IG + Email dari pelanggan yang sama) menjadi 1 tiket utama.
-     *
-     * @return array{ok: bool, message: string}
-     */
     public function mergeTicket(int $sourceId, int $targetId, int $staffId, string $staffName): array
     {
         if ($sourceId <= 0 || $targetId <= 0 || $sourceId === $targetId) {

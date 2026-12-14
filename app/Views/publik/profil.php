@@ -12,7 +12,6 @@ $limitBon  = (int) ($m['limit_bon'] ?? 150000);
 $sisaBon   = (int) ($sisaBonMember ?? 0);
 ?>
 <div class="space-y-6">
-    <!-- Kartu Loyalitas & Segmen Member -->
     <div class="rounded-3xl bg-gradient-to-br from-forest-900 via-forest-800 to-forest-700 text-white p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-7 space-y-3">
             <div class="flex flex-wrap items-center gap-2">

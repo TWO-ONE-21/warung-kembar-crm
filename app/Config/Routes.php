@@ -150,7 +150,6 @@ $routes->group('owner', ['filter' => ['auth', 'role:owner']], static function ($
     $routes->post('rfm-config/simpan', 'OwnerController::simpanRfmConfig');
     $routes->get('backup-db', 'OwnerController::backupDb');
 
-    // Kelola Staff & Log Aktivitas
     $routes->get('staff', 'OwnerController::staff');
     $routes->post('staff/simpan', 'OwnerController::simpanStaff');
     $routes->post('staff/update/(:num)', 'OwnerController::updateStaff/$1');
@@ -228,7 +227,6 @@ $routes->group('admin', ['filter' => ['auth', 'role:admin']], static function ($
     $routes->get('log-aktivitas', 'AdminController::logAktivitas');
 });
 
-// ===== Panel Customer Service & Sales (khusus role:cs) =====
 $routes->group('cs', ['filter' => ['auth', 'role:cs']], static function ($routes) {
     $routes->get('dashboard', 'CsController::dashboard');
 

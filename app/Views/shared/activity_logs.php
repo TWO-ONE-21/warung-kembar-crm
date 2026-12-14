@@ -2,7 +2,6 @@
 
 <?= $this->section('content') ?>
 <div class="space-y-6">
-    <!-- Filter Log -->
     <form method="get" class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-4 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
         <div class="md:col-span-3">
             <label class="block text-xs font-bold text-slate-600 dark:text-emerald-200 mb-1">Modul</label>
@@ -34,7 +33,6 @@
         </div>
     </form>
 
-    <!-- Tabel Audit Log -->
     <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 dark:border-forest-800 flex items-center justify-between">
             <div>

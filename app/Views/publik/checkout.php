@@ -340,7 +340,6 @@ function checkoutPage() {
                     <?php endif; ?>
                 </div>
 
-                <!-- Tukar Poin Loyalitas -->
                 <?php if (! empty($memberLoggedIn) && $poinMember > 0): ?>
                     <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-2 shadow-xs">
                         <label class="flex items-center justify-between cursor-pointer gap-3">

@@ -16,7 +16,6 @@ $stBadge = match ($t['status'] ?? 'terbuka') {
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Info Pelapor & Merge Lintas Saluran -->
         <div class="lg:col-span-4 space-y-5 text-xs">
             <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3 shadow-sm">
                 <div class="flex items-center justify-between">
@@ -68,7 +67,6 @@ $stBadge = match ($t['status'] ?? 'terbuka') {
             <?php endif; ?>
         </div>
 
-        <!-- Thread & Balasan Staff -->
         <div class="lg:col-span-8 rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-6 space-y-4 shadow-sm">
             <h3 class="font-extrabold text-base">Riwayat Penanganan &amp; Percakapan</h3>
 

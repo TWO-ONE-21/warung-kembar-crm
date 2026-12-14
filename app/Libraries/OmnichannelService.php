@@ -9,9 +9,6 @@ use App\Models\OmnichannelMessageModel;
 
 class OmnichannelService
 {
-    /**
-     * @return array{ok: bool, message: string, id?: int, member_id?: ?int}
-     */
     public function recordInbound(array $payload): array
     {
         $channel     = trim((string) ($payload['channel'] ?? 'contact_form'));
@@ -90,9 +87,6 @@ class OmnichannelService
         ];
     }
 
-    /**
-     * @return array{ok: bool, message: string}
-     */
     public function replyMessage(int $id, int $staffId, string $replyText): array
     {
         $model = new OmnichannelMessageModel();
@@ -162,11 +156,6 @@ class OmnichannelService
         return ['ok' => true, 'message' => 'Balasan berhasil dikirim & tersimpan di riwayat komunikasi.'];
     }
 
-    /**
-     * Mengubah pesan inbox menjadi tiket komplain resmi dengan 1 klik.
-     *
-     * @return array{ok: bool, message: string, complaint_id?: int}
-     */
     public function convertToComplaint(int $id, int $staffId): array
     {
         $model = new OmnichannelMessageModel();

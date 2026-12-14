@@ -26,7 +26,6 @@ $stColor = match ($t['status'] ?? 'terbuka') {
         </p>
     </div>
 
-    <!-- Thread Balasan -->
     <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-6 space-y-4">
         <h2 class="text-sm font-extrabold">Riwayat Percakapan</h2>
         <div class="space-y-3">

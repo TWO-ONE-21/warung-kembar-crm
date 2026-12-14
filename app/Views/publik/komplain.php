@@ -14,7 +14,6 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Form Buat Tiket Komplain -->
         <form action="<?= site_url('komplain/kirim') ?>" method="post"
               class="lg:col-span-5 rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 sm:p-6 space-y-4 shadow-xs h-fit text-xs">
             <?= csrf_field() ?>
@@ -73,7 +72,6 @@
             </button>
         </form>
 
-        <!-- Daftar Tiket Saya -->
         <div class="lg:col-span-7 space-y-4">
             <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 overflow-hidden shadow-xs">
                 <div class="px-5 py-4 border-b border-slate-100 dark:border-forest-800">

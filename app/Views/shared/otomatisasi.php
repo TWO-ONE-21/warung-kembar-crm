@@ -21,7 +21,6 @@ $cfg = $config ?? [];
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <!-- Pengaturan Aturan & SMTP -->
         <form action="<?= site_url('owner/otomatisasi/simpan') ?>" method="post"
               class="lg:col-span-6 rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-4 text-xs shadow-sm">
             <?= csrf_field() ?>
@@ -89,7 +88,6 @@ $cfg = $config ?? [];
             </button>
         </form>
 
-        <!-- Kirim Email Manual / Personal -->
         <form action="<?= site_url('owner/otomatisasi/kirim-manual') ?>" method="post"
               class="lg:col-span-6 rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3.5 text-xs shadow-sm h-fit">
             <?= csrf_field() ?>
@@ -119,7 +117,6 @@ $cfg = $config ?? [];
         </form>
     </div>
 
-    <!-- Riwayat Outbox Email & Preview -->
     <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 overflow-hidden shadow-sm">
         <div class="px-5 py-4 border-b border-slate-100 dark:border-forest-800 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -186,7 +183,6 @@ $cfg = $config ?? [];
         </div>
     </div>
 
-    <!-- Modal Preview Email -->
     <div x-show="previewModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
         <div @click.outside="previewModal = false" class="w-full max-w-2xl rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-700 overflow-hidden shadow-2xl">
             <div class="px-5 py-3.5 border-b border-slate-100 dark:border-forest-800 flex items-center justify-between">

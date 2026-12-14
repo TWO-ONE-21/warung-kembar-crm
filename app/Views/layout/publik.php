@@ -94,7 +94,6 @@
         <span x-text="toast.message"></span>
     </div>
 
-    <!-- Floating Live Chat CS Warung Kembar -->
     <div class="fixed bottom-5 right-5 z-40">
         <div x-show="chatOpen" x-cloak x-transition
              class="mb-3 w-80 sm:w-96 rounded-3xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-700 shadow-2xl overflow-hidden flex flex-col">

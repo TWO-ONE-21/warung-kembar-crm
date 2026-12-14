@@ -371,7 +371,6 @@ trait StaffSharedActionsTrait
         return redirect()->to(site_url($prefix . '/produk'))->with($res['ok'] ? 'success' : 'error', $res['message']);
     }
 
-    // ===== Pelanggan, Interaksi & Sales Pipeline =====
     public function pelanggan(): string
     {
         $filters = [
@@ -526,7 +525,6 @@ trait StaffSharedActionsTrait
         return redirect()->to($targetUrl)->with($res['ok'] ? 'success' : 'error', $res['message']);
     }
 
-    // ===== Manajemen Layanan & Tiket Komplain =====
     public function komplain(): string
     {
         $filters = [
@@ -594,7 +592,6 @@ trait StaffSharedActionsTrait
             return redirect()->to(site_url($prefix . '/komplain'))->with('error', 'Tiket komplain tidak ditemukan.');
         }
 
-        // Kandidat penggabungan tiket jika pelanggan melapor di lebih dari 1 saluran
         $mergeCandidates = [];
         if (! empty($ticket['member_id'])) {
             $mergeCandidates = $model->where('member_id', (int) $ticket['member_id'])
@@ -654,7 +651,6 @@ trait StaffSharedActionsTrait
         return redirect()->to($goTo)->with($res['ok'] ? 'success' : 'error', $res['message']);
     }
 
-    // ===== Kotak Masuk Digital (Omnichannel Inbox) =====
     public function inbox(): string
     {
         $filters = [

@@ -100,7 +100,6 @@ $navClass    = static fn (string $key): string => $activeMenu === $key
         </div>
         <?php endif; ?>
 
-        <!-- CRM, Interaksi & Sales Pipeline (Owner, Admin, CS) -->
         <div>
             <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400/70">Pelanggan &amp; CRM</p>
             <ul class="space-y-1">

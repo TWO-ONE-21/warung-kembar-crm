@@ -12,7 +12,6 @@ class WarungKembarSeeder extends Seeder
         $now   = date('Y-m-d H:i:s');
         $today = date('Y-m-d');
 
-        // Bersihkan tabel agar seeder aman dijalankan ulang kapan saja
         $this->db->disableForeignKeyChecks();
         foreach ([
             'activity_logs', 'email_logs', 'omnichannel_messages', 'complaint_replies',
@@ -27,7 +26,6 @@ class WarungKembarSeeder extends Seeder
         }
         $this->db->enableForeignKeyChecks();
 
-        // 1. Staff Users (Owner, Admin / Penjaga Warung, & CS / Sales)
         $this->db->table('users')->insertBatch([
             [
                 'nama'       => 'xyz',
@@ -101,7 +99,6 @@ class WarungKembarSeeder extends Seeder
             'updated_at'             => $now,
         ]);
 
-        // 3. Members Demo (5 Segmen RFM + Kategori Baru/Loyal/VIP + Sales Pipeline)
         $passMember = password_hash('member123', PASSWORD_DEFAULT);
         $this->db->table('members')->insertBatch([
             [
@@ -919,7 +916,6 @@ class WarungKembarSeeder extends Seeder
             ],
         ]);
 
-        // 13. Interaksi & Komunikasi Pelanggan
         $this->db->table('customer_interactions')->insertBatch([
             [
                 'member_id'            => $memberIds['budi'],
@@ -959,7 +955,6 @@ class WarungKembarSeeder extends Seeder
             ],
         ]);
 
-        // 14. Tiket Komplain Lintas Saluran + Thread Balasan
         $this->db->table('complaints')->insertBatch([
             [
                 'nomor_tiket'      => 'KMP-' . date('Ymd') . '-001',
@@ -1067,7 +1062,6 @@ class WarungKembarSeeder extends Seeder
             ],
         ]);
 
-        // 15. Kotak Masuk Digital (Omnichannel Messages)
         $this->db->table('omnichannel_messages')->insertBatch([
             [
                 'member_id'              => $memberIds['agus'],
@@ -1122,7 +1116,6 @@ class WarungKembarSeeder extends Seeder
             ],
         ]);
 
-        // 16. Log Aktivitas Awal
         $this->db->table('activity_logs')->insertBatch([
             [
                 'actor_type'   => 'staff',

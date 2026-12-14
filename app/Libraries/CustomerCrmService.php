@@ -90,9 +90,6 @@ class CustomerCrmService
         ];
     }
 
-    /**
-     * @return array{ok: bool, message: string, member_id?: int}
-     */
     public function saveCustomer(RequestInterface $request, ?int $id = null): array
     {
         $model    = new MemberModel();
@@ -169,7 +166,6 @@ class CustomerCrmService
             return ['ok' => true, 'message' => 'Data pelanggan ' . $nama . ' berhasil diperbarui.', 'member_id' => $id];
         }
 
-        // Create new customer
         $username = $usernameInput !== ''
             ? preg_replace('/[^a-z0-9._-]/', '', $usernameInput)
             : preg_replace('/[^a-z0-9]/', '', strtolower($nama));
@@ -224,9 +220,6 @@ class CustomerCrmService
         return ['ok' => true, 'message' => 'Pelanggan ' . $nama . ' (@' . $username . ') berhasil ditambahkan' . $passNote . '.', 'member_id' => $mid];
     }
 
-    /**
-     * @return array{ok: bool, message: string}
-     */
     public function deleteCustomer(int $id): array
     {
         $model  = new MemberModel();
@@ -274,9 +267,6 @@ class CustomerCrmService
         return ['ok' => true, 'message' => 'Data pelanggan ' . $member['nama'] . ' berhasil dihapus.'];
     }
 
-    /**
-     * @return array{ok: bool, message: string}
-     */
     public function addInteraction(RequestInterface $request, int $staffId): array
     {
         $memberId = (int) $request->getPost('member_id');
@@ -336,9 +326,6 @@ class CustomerCrmService
         return ['ok' => true, 'message' => 'Jejak komunikasi pelanggan ' . $member['nama'] . ' berhasil disimpan.'];
     }
 
-    /**
-     * @return array{ok: bool, message: string}
-     */
     public function updateInteractionStatus(int $id, string $status): array
     {
         $model = new InteractionModel();
@@ -359,9 +346,6 @@ class CustomerCrmService
         return ['ok' => true, 'message' => 'Status tindak lanjut interaksi diperbarui.'];
     }
 
-    /**
-     * @return array{ok: bool, message: string}
-     */
     public function updatePipelineStage(int $memberId, string $stage, ?string $notes = null): array
     {
         if (! in_array($stage, ['prospek', 'negosiasi', 'deal', 'loyal'], true)) {
@@ -396,9 +380,6 @@ class CustomerCrmService
         return ['ok' => true, 'message' => 'Tahap pelanggan ' . $member['nama'] . ' dipindahkan ke ' . strtoupper($stage) . '.'];
     }
 
-    /**
-     * Sinkronisasi otomatis kategori pelanggan & sales pipeline setelah transaksi dibuat atau selesai.
-     */
     public static function syncAfterOrderEvent(?int $memberId, bool $isCompleted): void
     {
         if (! $memberId || $memberId <= 0) {

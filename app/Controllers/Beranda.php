@@ -211,8 +211,6 @@ class Beranda extends BaseController
         ]));
     }
 
-    // ===== Portal Self-Service Komplain Member =====
-
     public function komplain(): string
     {
         $memberId = (int) session()->get('member_id');
@@ -231,7 +229,6 @@ class Beranda extends BaseController
         $member    = (new MemberModel())->find($memberId);
         $pesananId = (int) $this->request->getPost('pesanan_id');
 
-        // Validasi IDOR: pesanan yang dilampirkan wajib milik member login
         if ($pesananId > 0) {
             $order = (new PesananModel())->find($pesananId);
             if (! $order || (int) ($order['member_id'] ?? 0) !== $memberId) {

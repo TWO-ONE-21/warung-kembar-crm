@@ -22,7 +22,6 @@ class AuthFilter implements FilterInterface
             return redirect()->to('/login')->with('error', 'Silakan login sebagai Owner, Admin, atau CS terlebih dahulu.');
         }
 
-        // Validasi real-time status aktif akun staff di database
         $staffId = (int) $session->get('staff_id');
         $user    = $staffId > 0 ? (new UserModel())->find($staffId) : null;
 

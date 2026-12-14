@@ -8,7 +8,6 @@ $sum     = $summary ?? ['total' => 0, 'baru' => 0, 'loyal' => 0, 'vip' => 0];
 $flt     = $filters ?? ['q' => '', 'kategori' => '', 'pipeline' => ''];
 ?>
 <div class="space-y-6" x-data="{ showAdd: false }">
-    <!-- Ringkasan Kategori Pelanggan -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-4 shadow-sm">
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-emerald-300/70">Total Pelanggan</p>
@@ -74,7 +73,6 @@ $flt     = $filters ?? ['q' => '', 'kategori' => '', 'pipeline' => ''];
         </form>
     <?php endif; ?>
 
-    <!-- Pencarian & Filter -->
     <form method="get" class="rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-4 grid grid-cols-1 md:grid-cols-12 gap-3 items-end text-xs">
         <div class="md:col-span-5">
             <label class="block font-bold mb-1 text-slate-600 dark:text-emerald-200">Cari Nama, No. HP, Email, atau Alamat</label>
