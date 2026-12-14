@@ -22,12 +22,17 @@ class App extends BaseConfig
     {
         parent::__construct();
 
-        if (ENVIRONMENT !== 'production' && ! empty($_SERVER['HTTP_HOST'])) {
-            $isHttps = (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        if ((ENVIRONMENT !== 'production' || $this->baseURL === 'http://localhost:8080/') && ! empty($_SERVER['HTTP_HOST'])) {
+            $cfHttps = str_contains((string) ($_SERVER['HTTP_CF_VISITOR'] ?? ''), '"https"');
+            $isHttps = $cfHttps
+                || (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
                 || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
             $scheme  = $isHttps ? 'https' : 'http';
+            $host    = preg_replace('/[^A-Za-z0-9.\-:]/', '', (string) $_SERVER['HTTP_HOST']);
             $path    = parse_url($this->baseURL, PHP_URL_PATH) ?: '/';
-            $this->baseURL = $scheme . '://' . $_SERVER['HTTP_HOST'] . '/' . ltrim($path, '/');
+            if ($host !== '') {
+                $this->baseURL = $scheme . '://' . $host . '/' . ltrim($path, '/');
+            }
         }
     }
 

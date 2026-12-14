@@ -139,6 +139,24 @@ commands:
 ```
 *(Script `deploy-domcloud.sh` otomatis mengatur `.env` produksi dari kredensial MySQL DOM Cloud, izin `writable/` & `public/uploads/`, menjalankan `php spark migrate --all`, dan mengisi data awal secara idempoten dengan `php spark app:seed-awal`.)*
 
+### InfinityFree (`infinityfree.com`)
+1. Download / export ZIP repo (`https://github.com/TWO-ONE-21/warung-kembar-crm`) atau upload isi folder proyek langsung ke **`htdocs/`** via FileZilla / FTP (pastikan file `.htaccess`, `.env`, `app/`, `public/`, `system/`, `writable/` berada di dalam `htdocs/`).
+2. Di InfinityFree Control Panel -> **MySQL Databases**, buat database baru dan catat **MySQL Hostname** (`sqlXXX.infinityfree.com`), **Database Name**, **Username**, dan **Password**.
+3. Buka **phpMyAdmin** di database tersebut -> tab **Import** -> pilih `database/warung_kembar_crm.sql` -> **Go**.
+4. Buat/edit file **`htdocs/.env`** berisi:
+   ```ini
+   CI_ENVIRONMENT = production
+   app.baseURL = 'https://subdomain-anda.infinityfreeapp.com/'
+
+   database.default.hostname = sqlXXX.infinityfree.com
+   database.default.database = if0_xxxxxxx_warkem
+   database.default.username = if0_xxxxxxx
+   database.default.password = PASSWORD_MYSQL_ANDA
+   database.default.DBDriver = MySQLi
+   database.default.port = 3306
+   ```
+5. Buka `https://subdomain-anda.infinityfreeapp.com/`. *(Catatan: `system/Config/DotEnv.php` sudah aman terhadap pembatasan `putenv()` pada InfinityFree).*
+
 ---
 
 ## 6. Panduan Alur Presentasi (Mata Kuliah CRM & Pemrograman Framework CI4)

@@ -2,6 +2,9 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^(app|system|writable|database|tests)/ - [F,L]
+    RewriteRule ^\. - [F,L]
     RewriteRule ^$ public/ [L]
+    RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ((?s).*) public/$1 [L]
 </IfModule>

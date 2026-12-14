@@ -94,8 +94,8 @@ class DotEnv
      */
     protected function setVariable(string $name, string $value = '')
     {
-        if (getenv($name, true) === false) {
-            putenv("{$name}={$value}");
+        if (function_exists('putenv') && (! function_exists('getenv') || @getenv($name, true) === false)) {
+            @putenv("{$name}={$value}");
         }
 
         if (empty($_ENV[$name])) {
