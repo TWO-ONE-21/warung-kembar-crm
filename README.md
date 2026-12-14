@@ -117,10 +117,17 @@ Seluruh data profil Warung Kembar yang belum diisi client diberi nilai awal **`"
 
 ## 5. Panduan Deploy ke Hosting Gratis (DOM Cloud / cPanel)
 
-### DOM Cloud
+### DOM Cloud (Deploy Otomatis dari GitHub)
+1. Login ke [my.domcloud.co](https://my.domcloud.co/) -> klik **Create Website** -> pilih **Deploy from GitHub** / **Deploy Script**.
+2. Isi repository: `https://github.com/TWO-ONE-21/warung-kembar-crm` (branch `main`), lalu pakai resep YAML berikut:
+
 ```yaml
+source: https://github.com/TWO-ONE-21/warung-kembar-crm
+features:
+  - php latest
+  - mysql
 nginx:
-  root: public_html/silimade-juan/public
+  root: public_html/public
   fastcgi: 'on'
   locations:
     - match: /
@@ -130,7 +137,7 @@ nginx:
 commands:
   - . deploy-domcloud.sh
 ```
-*(Script `deploy-domcloud.sh` otomatis mengatur `.env` produksi, izin `writable/` & `public/uploads/`, menjalankan `php spark migrate --all`, dan mengisi data awal secara idempoten dengan `php spark app:seed-awal`.)*
+*(Script `deploy-domcloud.sh` otomatis mengatur `.env` produksi dari kredensial MySQL DOM Cloud, izin `writable/` & `public/uploads/`, menjalankan `php spark migrate --all`, dan mengisi data awal secara idempoten dengan `php spark app:seed-awal`.)*
 
 ---
 
