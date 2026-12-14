@@ -61,7 +61,11 @@ abstract class BaseController extends Controller
         $session = session();
         $role    = strtolower((string) $session->get('role'));
         $staffId = (int) $session->get('staff_id');
-        $prefix  = $role === 'owner' ? 'owner' : 'admin';
+        $prefix  = match ($role) {
+            'owner' => 'owner',
+            'cs'    => 'cs',
+            default => 'admin',
+        };
 
         return array_merge([
             'profilToko'  => toko_profil(),

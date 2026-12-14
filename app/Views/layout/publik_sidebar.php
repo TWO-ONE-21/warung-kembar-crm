@@ -62,6 +62,12 @@ $navClass   = static fn (string $key): string => $activeMenu === $key
                         <span>Tentang Warung</span>
                     </a>
                 </li>
+                <li>
+                    <a href="<?= site_url('kontak') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('kontak') ?>">
+                        <i class="bi bi-chat-square-text text-base"></i>
+                        <span>Hubungi Kami</span>
+                    </a>
+                </li>
             </ul>
         </div>
 
@@ -90,6 +96,12 @@ $navClass   = static fn (string $key): string => $activeMenu === $key
                         <a href="<?= site_url('member/profil') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('profil') ?>">
                             <i class="bi bi-award-fill text-base"></i>
                             <span>Profil &amp; Loyalitas</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('komplain') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('komplain') ?>">
+                            <i class="bi bi-headset text-base"></i>
+                            <span>Komplain &amp; Bantuan</span>
                         </a>
                     </li>
                 </ul>

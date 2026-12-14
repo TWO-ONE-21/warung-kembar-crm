@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Libraries\ActivityLogger;
 use App\Libraries\Keranjang;
 use App\Models\MemberModel;
 use App\Models\NotifikasiModel;
@@ -31,6 +32,12 @@ class MemberAuth extends BaseController
 
         $member = (new MemberModel())->findByIdentifier($identifier);
         if (! $member || ! password_verify($password, (string) $member['password'])) {
+            ActivityLogger::record(
+                'member_login_failed',
+                'auth',
+                'Percobaan login member gagal untuk: ' . $identifier,
+                ['actor_type' => 'guest', 'actor_name' => $identifier, 'actor_role' => 'guest']
+            );
             return redirect()->back()->withInput()->with('error', 'Username/Email atau password tidak sesuai.');
         }
 
@@ -42,6 +49,14 @@ class MemberAuth extends BaseController
             'member_username'  => (string) $member['username'],
             'member_email'     => (string) $member['email'],
         ]);
+
+        ActivityLogger::record(
+            'member_login',
+            'auth',
+            'Member login: ' . $member['nama'] . ' (@' . $member['username'] . ')',
+            ['actor_type' => 'member', 'actor_id' => (int) $member['id'], 'actor_name' => (string) $member['nama'], 'actor_role' => 'member'],
+            ['subject_type' => 'member', 'subject_id' => (int) $member['id']]
+        );
 
         // Pulihkan & gabungkan keranjang persisten dari database
         (new Keranjang())->restoreAndMergeForMember((int) $member['id']);
@@ -73,6 +88,7 @@ class MemberAuth extends BaseController
         $username = strtolower(trim((string) $this->request->getPost('username')));
         $email    = strtolower(trim((string) $this->request->getPost('email')));
         $noHp     = trim((string) $this->request->getPost('no_hp'));
+        $tglLahir = trim((string) $this->request->getPost('tanggal_lahir'));
         $alamat   = trim((string) $this->request->getPost('alamat'));
         $password = (string) $this->request->getPost('password');
         $konfirm  = (string) $this->request->getPost('password_confirm');
@@ -102,23 +118,35 @@ class MemberAuth extends BaseController
         }
 
         $memberId = (int) $memberModel->insert([
-            'nama'      => $nama,
-            'username'  => $username,
-            'email'     => $email,
-            'no_hp'     => $noHp !== '' ? $noHp : null,
-            'alamat'    => $alamat !== '' ? $alamat : null,
-            'password'  => password_hash($password, PASSWORD_DEFAULT),
-            'poin'      => 10, // Bonus poin selamat datang!
-            'limit_bon' => 100000,
+            'nama'               => $nama,
+            'username'           => $username,
+            'email'              => $email,
+            'no_hp'              => $noHp !== '' ? $noHp : null,
+            'tanggal_lahir'      => ($tglLahir !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $tglLahir)) ? $tglLahir : null,
+            'alamat'             => $alamat !== '' ? $alamat : null,
+            'password'           => password_hash($password, PASSWORD_DEFAULT),
+            'poin'               => 10, // Bonus poin selamat datang!
+            'limit_bon'          => 100000,
+            'kategori_pelanggan' => 'Baru',
+            'pipeline_stage'     => 'prospek',
         ], true);
 
-        // Kirim notifikasi real-time ke Admin & Owner saat ada member baru mendaftar!
+        // Kirim notifikasi real-time ke Admin, Owner & CS saat ada member baru mendaftar!
         (new NotifikasiModel())->notifyStaff(
             'Member Baru Mendaftar',
             $nama . ' (@' . $username . ') baru bergabung sebagai member Warung Kembar.',
             site_url('admin/pelanggan/' . $memberId),
             site_url('owner/pelanggan/' . $memberId),
-            'success'
+            'success',
+            site_url('cs/pelanggan/' . $memberId)
+        );
+
+        ActivityLogger::record(
+            'member_register',
+            'pelanggan',
+            'Registrasi mandiri member baru: ' . $nama . ' (@' . $username . ')',
+            ['actor_type' => 'member', 'actor_id' => $memberId, 'actor_name' => $nama, 'actor_role' => 'member'],
+            ['subject_type' => 'member', 'subject_id' => $memberId]
         );
 
         session()->regenerate();
@@ -143,6 +171,20 @@ class MemberAuth extends BaseController
 
     public function logout()
     {
+        if (session()->get('member_logged_in')) {
+            ActivityLogger::record(
+                'member_logout',
+                'auth',
+                'Member logout: @' . (string) session()->get('member_username'),
+                [
+                    'actor_type' => 'member',
+                    'actor_id'   => (int) session()->get('member_id'),
+                    'actor_name' => (string) session()->get('member_nama'),
+                    'actor_role' => 'member',
+                ]
+            );
+        }
+
         session()->remove([
             'member_logged_in',
             'member_id',

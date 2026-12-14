@@ -17,6 +17,8 @@ class ProfilTokoModel extends Model
         'maps_url',
         'jam_buka',
         'no_wa',
+        'contact_email',
+        'contact_instagram',
         'rekening_json',
         'qris_image',
         'foto_outlet',
@@ -25,6 +27,7 @@ class ProfilTokoModel extends Model
         'sejarah_singkat',
         'visi_misi',
         'rfm_config_json',
+        'automation_config_json',
         'updated_at',
     ];
 
@@ -35,6 +38,35 @@ class ProfilTokoModel extends Model
             'frequency' => ['s5' => 8, 's4' => 5, 's3' => 3, 's2' => 2],
             'monetary'  => ['s5' => 500000, 's4' => 250000, 's3' => 100000, 's2' => 40000],
         ];
+    }
+
+    public static function defaultAutomationConfig(): array
+    {
+        return [
+            'enabled'                  => true,
+            'inactive_days'            => 30,
+            'birthday_enabled'         => true,
+            'birthday_voucher_code'    => 'KEMBAR10',
+            'winback_enabled'          => true,
+            'winback_voucher_code'     => 'WINBACK10K',
+            'payment_reminder_enabled' => true,
+            'smtp_enabled'             => false,
+            'smtp_host'                => 'smtp.gmail.com',
+            'smtp_port'                => 587,
+            'smtp_crypto'              => 'tls',
+            'smtp_user'                => '',
+            'smtp_pass'                => '',
+            'from_name'                => 'Warung Kembar',
+            'from_email'               => 'halo@warungkembar.id',
+            'last_daily_run'           => '',
+        ];
+    }
+
+    public function getAutomationConfig(): array
+    {
+        $profil  = $this->getProfil();
+        $decoded = json_decode((string) ($profil['automation_config_json'] ?? ''), true);
+        return array_merge(self::defaultAutomationConfig(), is_array($decoded) ? $decoded : []);
     }
 
     /**
@@ -60,9 +92,11 @@ class ProfilTokoModel extends Model
                 'nmid'            => 'xyz',
                 'alamat'          => 'xyz',
                 'maps_url'        => 'xyz',
-                'jam_buka'        => 'xyz',
-                'no_wa'           => 'xyz',
-                'rekening_json'   => json_encode(self::defaultRekening(), JSON_UNESCAPED_UNICODE),
+                'jam_buka'          => 'xyz',
+                'no_wa'             => 'xyz',
+                'contact_email'     => 'halo@warungkembar.id',
+                'contact_instagram' => '@warungkembar.id',
+                'rekening_json'     => json_encode(self::defaultRekening(), JSON_UNESCAPED_UNICODE),
                 'qris_image'      => 'uploads/toko/qris.svg',
                 'foto_outlet'     => 'uploads/toko/doc-outlet.svg',
                 'foto_owner'      => 'uploads/toko/doc-owner.svg',

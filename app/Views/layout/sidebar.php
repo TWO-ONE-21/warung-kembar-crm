@@ -1,7 +1,11 @@
 <?php
 $activeMenu  = $activeMenu ?? '';
 $role        = $staffRole ?? strtolower((string) session('role'));
-$prefix      = $routePrefix ?? ($role === 'owner' ? 'owner' : 'admin');
+$prefix      = $routePrefix ?? match ($role) {
+    'owner' => 'owner',
+    'cs'    => 'cs',
+    default => 'admin',
+};
 $namaToko    = $profilToko['nama_toko'] ?? 'Warung Kembar';
 $navClass    = static fn (string $key): string => $activeMenu === $key
     ? 'bg-limebrand-500 text-forest-900 font-bold shadow-sm'
@@ -18,7 +22,11 @@ $navClass    = static fn (string $key): string => $activeMenu === $key
             <div class="min-w-0">
                 <p class="font-extrabold text-sm leading-tight truncate"><?= esc($namaToko) ?></p>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-limebrand-400">
-                    <?= $role === 'owner' ? 'Panel Owner' : 'Panel Admin' ?>
+                    <?= match ($role) {
+                        'owner' => 'Panel Owner',
+                        'cs'    => 'Panel CS &amp; Sales',
+                        default => 'Panel Admin',
+                    } ?>
                 </p>
             </div>
         </a>
@@ -36,7 +44,7 @@ $navClass    = static fn (string $key): string => $activeMenu === $key
                 <li>
                     <a href="<?= site_url($prefix . '/dashboard') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('dashboard') ?>">
                         <i class="bi bi-grid-1x2-fill"></i>
-                        <span>Dashboard <?= $role === 'owner' ? 'Analitik' : 'Operasional' ?></span>
+                        <span>Dashboard <?= match ($role) { 'owner' => 'Analitik', 'cs' => 'CS &amp; Sales', default => 'Operasional' } ?></span>
                     </a>
                 </li>
                 <?php if ($role === 'admin'): ?>
@@ -46,23 +54,26 @@ $navClass    = static fn (string $key): string => $activeMenu === $key
                             <span>Kasir &amp; Catat Bon</span>
                         </a>
                     </li>
-                <?php else: ?>
+                <?php elseif ($role === 'owner'): ?>
                     <li>
                         <a href="<?= site_url('owner/rfm') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('rfm') ?>">
                             <i class="bi bi-diagram-3-fill"></i>
-                            <span>Analitik RFM &amp; PBL</span>
+                            <span>Analitik RFM &amp; Loyalitas</span>
                         </a>
                     </li>
                 <?php endif; ?>
+                <?php if ($role !== 'cs'): ?>
                 <li>
                     <a href="<?= site_url($prefix . '/transaksi') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('transaksi') ?>">
                         <i class="bi bi-receipt-cutoff"></i>
                         <span>Transaksi &amp; Bukti</span>
                     </a>
                 </li>
+                <?php endif; ?>
             </ul>
         </div>
 
+        <?php if ($role !== 'cs'): ?>
         <!-- Khas Warung Kembar: Keuangan & Buku Bon -->
         <div>
             <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-limebrand-400/80">Warung &amp; Buku Bon</p>
@@ -87,21 +98,47 @@ $navClass    = static fn (string $key): string => $activeMenu === $key
                 </li>
             </ul>
         </div>
+        <?php endif; ?>
 
-        <!-- CRM & Katalog -->
+        <!-- CRM, Interaksi & Sales Pipeline (Owner, Admin, CS) -->
         <div>
-            <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400/70">Pelanggan &amp; Katalog</p>
+            <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400/70">Pelanggan &amp; CRM</p>
             <ul class="space-y-1">
-                <li>
-                    <a href="<?= site_url($prefix . '/produk') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('produk') ?>">
-                        <i class="bi bi-box-seam-fill"></i>
-                        <span>Produk, Stok &amp; Exp.</span>
-                    </a>
-                </li>
                 <li>
                     <a href="<?= site_url($prefix . '/pelanggan') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('pelanggan') ?>">
                         <i class="bi bi-people-fill"></i>
                         <span>Data Pelanggan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="<?= site_url($prefix . '/interaksi') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('interaksi') ?>">
+                        <i class="bi bi-chat-left-text-fill"></i>
+                        <span>Interaksi &amp; Follow-Up</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="<?= site_url($prefix . '/pipeline') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('pipeline') ?>">
+                        <i class="bi bi-kanban-fill"></i>
+                        <span>Sales Pipeline</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="<?= site_url($prefix . '/komplain') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('komplain') ?>">
+                        <i class="bi bi-headset"></i>
+                        <span>Tiket Komplain</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="<?= site_url($prefix . '/inbox') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('inbox') ?>">
+                        <i class="bi bi-inboxes-fill"></i>
+                        <span>Kotak Masuk Digital</span>
+                    </a>
+                </li>
+                <?php if ($role !== 'cs'): ?>
+                <li>
+                    <a href="<?= site_url($prefix . '/produk') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('produk') ?>">
+                        <i class="bi bi-box-seam-fill"></i>
+                        <span>Produk, Stok &amp; Exp.</span>
                     </a>
                 </li>
                 <li>
@@ -122,12 +159,13 @@ $navClass    = static fn (string $key): string => $activeMenu === $key
                         <span>Ulasan &amp; Rating</span>
                     </a>
                 </li>
+                <?php endif; ?>
             </ul>
         </div>
 
         <?php if ($role === 'owner'): ?>
             <div>
-                <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400/70">Laporan &amp; Pengaturan</p>
+                <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400/70">Tim, Audit &amp; Pengaturan</p>
                 <ul class="space-y-1">
                     <li>
                         <a href="<?= site_url('owner/laporan') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('laporan') ?>">
@@ -136,9 +174,39 @@ $navClass    = static fn (string $key): string => $activeMenu === $key
                         </a>
                     </li>
                     <li>
+                        <a href="<?= site_url('owner/otomatisasi') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('otomatisasi') ?>">
+                            <i class="bi bi-envelope-paper-fill"></i>
+                            <span>Otomatisasi &amp; Email</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('owner/staff') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('staff') ?>">
+                            <i class="bi bi-person-badge-fill"></i>
+                            <span>Kelola Staff &amp; CS</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?= site_url('owner/log-aktivitas') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('log_aktivitas') ?>">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Log Aktivitas</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="<?= site_url('owner/profil') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('profil') ?>">
                             <i class="bi bi-sliders2"></i>
                             <span>Pengaturan Warung</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        <?php else: ?>
+            <div>
+                <p class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400/70">Keamanan &amp; Audit</p>
+                <ul class="space-y-1">
+                    <li>
+                        <a href="<?= site_url($prefix . '/log-aktivitas') ?>" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <?= $navClass('log_aktivitas') ?>">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Log Aktivitas</span>
                         </a>
                     </li>
                 </ul>

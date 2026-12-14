@@ -3,6 +3,9 @@
 namespace App\Controllers;
 
 use App\Controllers\Traits\StaffSharedActionsTrait;
+use App\Libraries\ActivityLogger;
+use App\Libraries\AutomationService;
+use App\Models\ActivityLogModel;
 use App\Models\ArusKasModel;
 use App\Models\HutangPelangganModel;
 use App\Models\KeranjangAktifModel;
@@ -25,11 +28,14 @@ class AdminController extends BaseController
 
     public function dashboard(): string
     {
+        (new AutomationService())->runDailyAutomation(false);
+
         $db           = db_connect();
         $today        = date('Y-m-d');
         $pesananModel = new PesananModel();
         $produkModel  = new ProdukModel();
         $bonModel     = new HutangPelangganModel();
+        $rfmModel     = new RfmAnalyticsModel();
 
         $pendingCount = (int) $db->table('pesanan')->whereIn('status', ['Menunggu Konfirmasi', 'Menunggu Pembayaran'])->countAllResults();
         $activeCount  = (int) $db->table('pesanan')->whereIn('status', ['Diproses', 'Siap Diambil', 'Dikirim'])->countAllResults();
@@ -56,6 +62,7 @@ class AdminController extends BaseController
             'activeCarts'    => (int) (new KeranjangAktifModel())->where('jumlah_item >', 0)->countAllResults(),
             'ratingToko'     => (new UlasanPesananModel())->getSummary(),
             'recentOrders'   => $pesananModel->getOrdersWithItems([], 6),
+            'execIndicators' => $rfmModel->getExecutiveIndicators(),
         ]));
     }
 
@@ -195,71 +202,19 @@ class AdminController extends BaseController
             ->with($ok ? 'success' : 'error', $ok ? 'Pembayaran berhasil diverifikasi LUNAS & tercatat di Arus Kas.' : 'Gagal memverifikasi pembayaran.');
     }
 
-    public function tambahPelanggan()
+    public function logAktivitas(): string
     {
-        $nama     = trim((string) $this->request->getPost('nama'));
-        $username = strtolower(trim((string) $this->request->getPost('username')));
-        $email    = strtolower(trim((string) $this->request->getPost('email')));
-        $noHp     = trim((string) $this->request->getPost('no_hp'));
-        $alamat   = trim((string) $this->request->getPost('alamat'));
-        $limitBon = max(0, (int) ($this->request->getPost('limit_bon') ?? 150000));
+        $filters = [
+            'module'     => trim((string) $this->request->getGet('module')),
+            'actor_type' => trim((string) $this->request->getGet('actor_type')),
+            'q'          => trim((string) $this->request->getGet('q')),
+        ];
 
-        if ($nama === '' || $username === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return redirect()->to(site_url('admin/pelanggan'))->with('error', 'Nama, username, dan email valid wajib diisi.');
-        }
+        $logModel = new ActivityLogModel();
 
-        $model = new MemberModel();
-        if ($model->where('username', $username)->first() || $model->where('email', $email)->first()) {
-            return redirect()->to(site_url('admin/pelanggan'))->with('error', 'Username atau email member sudah digunakan.');
-        }
-
-        $mid = (int) $model->insert([
-            'nama'      => $nama,
-            'username'  => $username,
-            'email'     => $email,
-            'no_hp'     => $noHp !== '' ? $noHp : null,
-            'alamat'    => $alamat !== '' ? $alamat : null,
-            'password'  => password_hash('member123', PASSWORD_DEFAULT),
-            'poin'      => 0,
-            'limit_bon' => $limitBon,
-        ], true);
-
-        (new NotifikasiModel())->notifyRole(
-            'owner',
-            'Member Baru Ditambahkan Admin',
-            $nama . ' (@' . $username . ') didaftarkan oleh Penjaga Warung.',
-            site_url('owner/pelanggan/' . $mid),
-            'info'
-        );
-
-        return redirect()->to(site_url('admin/pelanggan'))
-            ->with('success', 'Member ' . $nama . ' berhasil didaftarkan (password awal: member123).');
-    }
-
-    public function updatePelanggan(int $id)
-    {
-        $model  = new MemberModel();
-        $member = $model->find($id);
-        if (! $member) {
-            return redirect()->to(site_url('admin/pelanggan'))->with('error', 'Member tidak ditemukan.');
-        }
-
-        $nama     = trim((string) $this->request->getPost('nama'));
-        $noHp     = trim((string) $this->request->getPost('no_hp'));
-        $alamat   = trim((string) $this->request->getPost('alamat'));
-        $limitBon = max(0, (int) ($this->request->getPost('limit_bon') ?? $member['limit_bon']));
-
-        if ($nama === '') {
-            return redirect()->to(site_url('admin/pelanggan'))->with('error', 'Nama member wajib diisi.');
-        }
-
-        $model->update($id, [
-            'nama'      => $nama,
-            'no_hp'     => $noHp !== '' ? $noHp : null,
-            'alamat'    => $alamat !== '' ? $alamat : null,
-            'limit_bon' => $limitBon,
-        ]);
-
-        return redirect()->to(site_url('admin/pelanggan/' . $id))->with('success', 'Data pelanggan & limit bon diperbarui.');
+        return view('shared/activity_logs', $this->getStaffViewData(array_merge([
+            'title'      => 'Log Aktivitas Operasional Warung',
+            'activeMenu' => 'log_aktivitas',
+        ], $logModel->buildFilterViewData($filters, 120))));
     }
 }

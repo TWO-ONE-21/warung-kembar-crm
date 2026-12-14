@@ -34,10 +34,13 @@ class NotifikasiModel extends Model
         ]);
     }
 
-    public function notifyStaff(string $judul, string $pesan, string $adminLink = '', string $ownerLink = '', string $tipe = 'info'): void
+    public function notifyStaff(string $judul, string $pesan, string $adminLink = '', string $ownerLink = '', string $tipe = 'info', ?string $csLink = null): void
     {
         $this->notifyRole('admin', $judul, $pesan, $adminLink, $tipe);
         $this->notifyRole('owner', $judul, $pesan, $ownerLink !== '' ? $ownerLink : $adminLink, $tipe);
+        if ($csLink !== null) {
+            $this->notifyRole('cs', $judul, $pesan, $csLink, $tipe);
+        }
     }
 
     public function notifyMember(int $memberId, string $judul, string $pesan, string $linkUrl = '', string $tipe = 'info'): void

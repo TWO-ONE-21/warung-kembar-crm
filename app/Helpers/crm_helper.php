@@ -294,7 +294,47 @@ if (! function_exists('wa_link')) {
 if (! function_exists('staff_home_url')) {
     function staff_home_url(?string $role): string
     {
-        return $role === 'owner' ? site_url('owner/dashboard') : site_url('admin/dashboard');
+        return match (strtolower((string) $role)) {
+            'owner' => site_url('owner/dashboard'),
+            'cs'    => site_url('cs/dashboard'),
+            default => site_url('admin/dashboard'),
+        };
+    }
+}
+
+if (! function_exists('role_label')) {
+    function role_label(?string $role): string
+    {
+        return match (strtolower((string) $role)) {
+            'owner'  => 'OWNER',
+            'admin'  => 'ADMIN',
+            'cs'     => 'CS / SALES',
+            'member' => 'MEMBER',
+            default  => 'TAMU',
+        };
+    }
+}
+
+if (! function_exists('kategori_pelanggan_badge')) {
+    function kategori_pelanggan_badge(?string $kategori): array
+    {
+        return match ($kategori) {
+            'VIP'   => ['label' => 'VIP', 'tone' => 'warning', 'bg' => 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'],
+            'Loyal' => ['label' => 'Loyal', 'tone' => 'primary', 'bg' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'],
+            default => ['label' => 'Baru', 'tone' => 'info', 'bg' => 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300'],
+        };
+    }
+}
+
+if (! function_exists('pipeline_stage_meta')) {
+    function pipeline_stage_meta(?string $stage): array
+    {
+        return match ($stage) {
+            'negosiasi' => ['key' => 'negosiasi', 'label' => 'Negosiasi', 'tone' => 'warning', 'bg' => 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', 'desc' => 'Menanyakan stok, harga, atau bon'],
+            'deal'      => ['key' => 'deal', 'label' => 'Deal', 'tone' => 'info', 'bg' => 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300', 'desc' => 'Sudah menyetujui & membuat pesanan'],
+            'loyal'     => ['key' => 'loyal', 'label' => 'Loyal', 'tone' => 'success', 'bg' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300', 'desc' => 'Pelanggan rutin Warung Kembar'],
+            default     => ['key' => 'prospek', 'label' => 'Prospek', 'tone' => 'secondary', 'bg' => 'bg-slate-100 text-slate-700 dark:bg-forest-800 dark:text-emerald-200', 'desc' => 'Lead / member baru terdaftar'],
+        };
     }
 }
 

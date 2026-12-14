@@ -7,6 +7,31 @@ $rataRate  = (float) ($ratingSummary['rata_rata'] ?? 0);
 $totalRate = (int) ($ratingSummary['total'] ?? 0);
 ?>
 <div class="space-y-8">
+    <?php if (! empty($memberLoggedIn) && ! empty($memberData)): ?>
+        <?php
+        $katPel = (string) ($memberData['kategori_pelanggan'] ?? 'Baru');
+        $katInfo = match ($katPel) {
+            'VIP'   => ['badge' => 'Pelanggan VIP Warung Kembar', 'tone' => 'bg-amber-400 text-forest-950', 'desc' => 'Nikmati prioritas pengantaran barang, kupon eksklusif Champions, serta dukungan layanan cepat dari tim CS kami.'],
+            'Loyal' => ['badge' => 'Pelanggan Loyal Warung Kembar', 'tone' => 'bg-limebrand-500 text-forest-900', 'desc' => 'Terima kasih sudah rutin berbelanja! Cek voucher khusus pelanggan setia dan kumpulkan poin lebih banyak lagi.'],
+            default => ['badge' => 'Pelanggan Baru Warung Kembar', 'tone' => 'bg-sky-400 text-forest-950', 'desc' => 'Selamat bergabung! Gunakan poin selamat datang Anda atau manfaatkan voucher khusus transaksi pertama.'],
+        };
+        ?>
+        <section class="rounded-2xl bg-white dark:bg-forest-900 border border-limebrand-500/40 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-0.5 rounded-full text-xs font-extrabold <?= esc($katInfo['tone']) ?>"><?= esc($katInfo['badge']) ?></span>
+                    <span class="text-xs font-bold text-slate-500 dark:text-emerald-300/80">Poin Anda: <?= number_format((int) ($memberData['poin'] ?? 0), 0, ',', '.') ?> pts</span>
+                </div>
+                <p class="text-sm font-bold text-forest-900 dark:text-white">Halo, <?= esc($memberData['nama']) ?>!</p>
+                <p class="text-xs text-slate-600 dark:text-emerald-200/80"><?= esc($katInfo['desc']) ?></p>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+                <a href="<?= site_url('promo') ?>" class="px-3.5 py-2 rounded-xl bg-forest-900 dark:bg-limebrand-500 text-white dark:text-forest-900 font-bold">Lihat Promo Saya</a>
+                <a href="<?= site_url('komplain') ?>" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-forest-700 font-bold">Layanan &amp; Komplain</a>
+            </div>
+        </section>
+    <?php endif; ?>
+
     <!-- Hero Banner Forest Dark Green + Neon Lime -->
     <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-forest-900 via-forest-800 to-forest-700 text-white p-6 sm:p-10 shadow-xl">
         <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-limebrand-500/15 blur-2xl pointer-events-none"></div>

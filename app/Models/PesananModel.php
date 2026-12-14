@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Libraries\HutangService;
 use App\Libraries\Keranjang;
+use App\Libraries\CustomerCrmService;
 use CodeIgniter\Model;
 
 class PesananModel extends Model
@@ -418,6 +419,8 @@ class PesananModel extends Model
             }
         }
 
+        CustomerCrmService::syncAfterOrderEvent($memberId, false);
+
         return ['ok' => true, 'id' => $pesananId, 'kode_invoice' => $kodeInvoice];
     }
 
@@ -540,6 +543,10 @@ class PesananModel extends Model
                 site_url('pesanan/' . $pesanan['id']),
                 $statusBaru === 'Dibatalkan' ? 'warning' : 'success'
             );
+        }
+
+        if (! empty($pesanan['member_id'])) {
+            CustomerCrmService::syncAfterOrderEvent((int) $pesanan['member_id'], $statusBaru === 'Selesai');
         }
 
         return true;
@@ -774,6 +781,7 @@ class PesananModel extends Model
                 site_url('pesanan/' . $pesananId),
                 'success'
             );
+            CustomerCrmService::syncAfterOrderEvent($memberId, true);
         }
 
         return ['ok' => true, 'id' => $pesananId, 'kode_invoice' => $kodeInvoice];

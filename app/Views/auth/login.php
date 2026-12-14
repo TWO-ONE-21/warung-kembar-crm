@@ -35,7 +35,7 @@
                     <span class="w-11 h-11 rounded-2xl bg-limebrand-500 text-forest-900 font-extrabold text-lg flex items-center justify-center shadow">WK</span>
                     <div>
                         <p class="font-extrabold text-base leading-tight"><?= esc($profilToko['nama_toko'] ?? 'Warung Kembar') ?></p>
-                        <p class="text-xs text-limebrand-400">Portal Owner &amp; Penjaga Warung</p>
+                        <p class="text-xs text-limebrand-400">Portal Owner, Admin &amp; CS</p>
                     </div>
                 </div>
                 <h1 class="text-2xl font-extrabold leading-snug">Kelola Operasional Warung dalam Satu Panel.</h1>
@@ -46,7 +46,7 @@
 
             <div class="rounded-2xl bg-white/10 border border-white/15 p-4 text-xs space-y-1">
                 <p class="font-bold text-limebrand-400 text-[11px] uppercase tracking-wider">Akses Internal Terbatas</p>
-                <p class="text-emerald-100/85 leading-relaxed">Gunakan akun Owner atau Penjaga Warung yang terdaftar untuk mengakses panel manajemen.</p>
+                <p class="text-emerald-100/85 leading-relaxed">Gunakan akun Owner, Penjaga Warung (Admin), atau CS / Sales yang terdaftar untuk mengakses panel manajemen.</p>
             </div>
         </div>
 
@@ -55,7 +55,7 @@
             <div class="flex items-center justify-between mb-6">
                 <div>
                     <h2 class="text-xl font-extrabold text-forest-900 dark:text-white">Login Staff Warung</h2>
-                    <p class="text-xs text-slate-500 dark:text-emerald-300/70 mt-0.5">Masuk sebagai Owner atau Admin / Penjaga Warung</p>
+                    <p class="text-xs text-slate-500 dark:text-emerald-300/70 mt-0.5">Masuk sebagai Owner, Penjaga Warung, atau CS / Sales</p>
                 </div>
                 <button type="button"
                         @click="darkMode = !darkMode; localStorage.setItem('warkem_theme', darkMode ? 'dark' : 'light')"

@@ -197,5 +197,7 @@
             </table>
         </div>
     </div>
+
+    <?= $this->include('shared/executive_indicators_card') ?>
 </div>
 <?= $this->endSection() ?>

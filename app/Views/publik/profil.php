@@ -12,7 +12,7 @@ $limitBon  = (int) ($m['limit_bon'] ?? 150000);
 $sisaBon   = (int) ($sisaBonMember ?? 0);
 ?>
 <div class="space-y-6">
-    <!-- Kartu Loyalitas & RFM PBL -->
+    <!-- Kartu Loyalitas & Segmen Member -->
     <div class="rounded-3xl bg-gradient-to-br from-forest-900 via-forest-800 to-forest-700 text-white p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-7 space-y-3">
             <div class="flex flex-wrap items-center gap-2">
@@ -60,7 +60,7 @@ $sisaBon   = (int) ($sisaBonMember ?? 0);
         <h2 class="text-base font-extrabold text-forest-900 dark:text-white mb-4">Perbarui Data Diri Member</h2>
         <form action="<?= site_url('member/profil/simpan') ?>" method="post" class="space-y-4">
             <?= csrf_field() ?>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold mb-1.5">Nama Lengkap</label>
                     <input type="text" name="nama" value="<?= esc($m['nama'] ?? '') ?>" required
@@ -69,6 +69,11 @@ $sisaBon   = (int) ($sisaBonMember ?? 0);
                 <div>
                     <label class="block text-xs font-bold mb-1.5">No. WhatsApp</label>
                     <input type="text" name="no_hp" value="<?= esc($m['no_hp'] ?? '') ?>"
+                           class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5">Tanggal Lahir</label>
+                    <input type="date" name="tanggal_lahir" value="<?= esc($m['tanggal_lahir'] ?? '') ?>"
                            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
                 </div>
             </div>

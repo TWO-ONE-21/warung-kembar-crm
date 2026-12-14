@@ -16,9 +16,13 @@ class MemberModel extends Model
         'email',
         'no_hp',
         'alamat',
+        'tanggal_lahir',
         'password',
         'poin',
         'limit_bon',
+        'kategori_pelanggan',
+        'pipeline_stage',
+        'pipeline_notes',
     ];
 
     public function findByIdentifier(string $identifier): ?array
@@ -32,6 +36,11 @@ class MemberModel extends Model
             ->orWhere('email', $key)
             ->groupEnd()
             ->first();
+    }
+
+    public function getCustomers(): array
+    {
+        return $this->orderBy('nama', 'ASC')->findAll();
     }
 
     public function addPoints(int $memberId, int $delta): void

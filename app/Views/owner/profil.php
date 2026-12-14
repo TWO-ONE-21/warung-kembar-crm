@@ -62,6 +62,16 @@ $rfmConfig = $rfmConfig ?? \App\Models\ProfilTokoModel::defaultRfmConfig();
                 <input type="text" name="nmid" value="<?= esc($p['nmid'] ?? 'xyz') ?>"
                        class="w-full px-3.5 py-2 rounded-xl bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
             </div>
+            <div>
+                <label class="block font-bold mb-1">Email Resmi Warung</label>
+                <input type="email" name="contact_email" value="<?= esc($p['contact_email'] ?? 'halo@warungkembar.id') ?>"
+                       class="w-full px-3.5 py-2 rounded-xl bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
+            </div>
+            <div>
+                <label class="block font-bold mb-1">Instagram Warung</label>
+                <input type="text" name="contact_instagram" value="<?= esc($p['contact_instagram'] ?? '@warungkembar.id') ?>"
+                       class="w-full px-3.5 py-2 rounded-xl bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
+            </div>
         </div>
 
         <div>

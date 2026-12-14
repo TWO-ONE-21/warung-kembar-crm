@@ -8,7 +8,18 @@
             <h1 class="text-2xl font-extrabold">Promo &amp; Voucher Aktif Warung Kembar</h1>
             <p class="text-xs text-emerald-100/80 mt-1">Gunakan kode voucher sesuai level keanggotaan Anda saat checkout atau saat berbelanja di warung.</p>
         </div>
-        <?php if (! empty($rfmProfile)): ?>
+        <?php if (! empty($memberData)): ?>
+            <?php $katPel = (string) ($memberData['kategori_pelanggan'] ?? 'Baru'); ?>
+            <div class="rounded-2xl bg-white/10 border border-white/15 px-4 py-3 text-xs shrink-0 space-y-0.5">
+                <p class="text-emerald-200">Status Pelanggan Anda:</p>
+                <p class="text-base font-extrabold text-limebrand-400">
+                    <?= esc($katPel) ?> <?= ! empty($rfmProfile['segment_label']) ? '&middot; ' . esc($rfmProfile['segment_label']) : '' ?>
+                </p>
+                <p class="text-[11px] text-emerald-100/80">
+                    <?= $katPel === 'VIP' ? 'Bebas pilih promo VIP & Champions!' : ($katPel === 'Loyal' ? 'Cocok dengan voucher pelanggan setia!' : 'Gunakan voucher selamat datang untuk belanja lebih hemat!') ?>
+                </p>
+            </div>
+        <?php elseif (! empty($rfmProfile)): ?>
             <div class="rounded-2xl bg-white/10 border border-white/15 px-4 py-3 text-xs shrink-0">
                 <p class="text-emerald-200">Level Member Anda Saat Ini:</p>
                 <p class="text-base font-extrabold text-limebrand-400 mt-0.5"><?= esc($rfmProfile['segment_label']) ?></p>

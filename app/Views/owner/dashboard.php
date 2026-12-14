@@ -17,7 +17,7 @@ $cat = $catSeries ?? ['labels' => [], 'totals' => []];
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="<?= site_url('owner/rfm') ?>" class="inline-flex items-center whitespace-nowrap px-4 py-2.5 rounded-xl bg-limebrand-500 text-forest-900 text-xs font-extrabold shadow">
-                <i class="bi bi-diagram-3-fill mr-1"></i> Analitik RFM &amp; PBL
+                <i class="bi bi-diagram-3-fill mr-1"></i> Analitik RFM &amp; Loyalitas
             </a>
             <a href="<?= site_url('owner/laporan') ?>" class="inline-flex items-center whitespace-nowrap px-4 py-2.5 rounded-xl bg-white/15 border border-white/20 text-white text-xs font-bold">
                 <i class="bi bi-file-earmark-bar-graph mr-1"></i> Laporan Keuangan
@@ -87,7 +87,7 @@ $cat = $catSeries ?? ['labels' => [], 'totals' => []];
         </div>
         <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3">
             <div class="flex items-center justify-between">
-                <h3 class="font-extrabold text-sm">Leaderboard Gamifikasi PBL</h3>
+                <h3 class="font-extrabold text-sm">Leaderboard Poin Member</h3>
                 <a href="<?= site_url('owner/rfm') ?>" class="text-xs font-bold text-forest-700 dark:text-limebrand-400 hover:underline">Semua &rarr;</a>
             </div>
             <div class="divide-y divide-slate-100 dark:divide-forest-800 text-xs">
@@ -152,6 +152,8 @@ $cat = $catSeries ?? ['labels' => [], 'totals' => []];
             <?php if (empty($lowStocks)): ?><p class="text-slate-400">Stok semua produk aman.</p><?php endif; ?>
         </div>
     </div>
+
+    <?= $this->include('shared/executive_indicators_card') ?>
 </div>
 <?= $this->endSection() ?>
 

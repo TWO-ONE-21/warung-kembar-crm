@@ -2,10 +2,14 @@
 
 namespace App\Controllers;
 
+use App\Libraries\ComplaintService;
 use App\Libraries\QrSvgGenerator;
+use App\Models\ComplaintModel;
+use App\Models\ComplaintReplyModel;
 use App\Models\HutangPelangganModel;
 use App\Models\KuponModel;
 use App\Models\MemberModel;
+use App\Models\PesananModel;
 use App\Models\ProdukModel;
 use App\Models\RfmAnalyticsModel;
 use App\Models\UlasanPesananModel;
@@ -152,6 +156,7 @@ class Beranda extends BaseController
 
         $nama     = trim((string) $this->request->getPost('nama'));
         $noHp     = trim((string) $this->request->getPost('no_hp'));
+        $tglLahir = trim((string) $this->request->getPost('tanggal_lahir'));
         $alamat   = trim((string) $this->request->getPost('alamat'));
         $passBaru = (string) $this->request->getPost('password_baru');
         $passKonf = (string) $this->request->getPost('password_konfirmasi');
@@ -165,6 +170,11 @@ class Beranda extends BaseController
             'no_hp'  => $noHp !== '' ? $noHp : null,
             'alamat' => $alamat !== '' ? $alamat : null,
         ];
+        if ($tglLahir !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $tglLahir)) {
+            $update['tanggal_lahir'] = $tglLahir;
+        } elseif ($this->request->getPost('tanggal_lahir') !== null && $tglLahir === '') {
+            $update['tanggal_lahir'] = null;
+        }
 
         if ($passBaru !== '') {
             if (mb_strlen($passBaru) < 6) {
@@ -199,5 +209,86 @@ class Beranda extends BaseController
             'activeMenu' => 'hutang',
             'bonList'    => $bonList,
         ]));
+    }
+
+    // ===== Portal Self-Service Komplain Member =====
+
+    public function komplain(): string
+    {
+        $memberId = (int) session()->get('member_id');
+
+        return view('publik/komplain', $this->getPublicViewData([
+            'title'      => 'Layanan & Komplain — ' . (toko_profil()['nama_toko'] ?? 'Warung Kembar'),
+            'activeMenu' => 'komplain',
+            'tickets'    => (new ComplaintModel())->getForMember($memberId, 50),
+            'orders'     => (new PesananModel())->getDaftarUntukMember($memberId),
+        ]));
+    }
+
+    public function kirimKomplain()
+    {
+        $memberId  = (int) session()->get('member_id');
+        $member    = (new MemberModel())->find($memberId);
+        $pesananId = (int) $this->request->getPost('pesanan_id');
+
+        // Validasi IDOR: pesanan yang dilampirkan wajib milik member login
+        if ($pesananId > 0) {
+            $order = (new PesananModel())->find($pesananId);
+            if (! $order || (int) ($order['member_id'] ?? 0) !== $memberId) {
+                $pesananId = 0;
+            }
+        }
+
+        $res = (new ComplaintService())->createTicket([
+            'member_id'        => $memberId,
+            'pesanan_id'       => $pesananId > 0 ? $pesananId : null,
+            'channel'          => 'portal',
+            'pelapor_nama'     => $member['nama'] ?? (string) session()->get('member_nama'),
+            'pelapor_email'    => $member['email'] ?? (string) session()->get('member_email'),
+            'pelapor_hp'       => $member['no_hp'] ?? null,
+            'kategori_masalah' => (string) $this->request->getPost('kategori_masalah'),
+            'prioritas'        => (string) ($this->request->getPost('prioritas') ?: 'normal'),
+            'judul'            => (string) $this->request->getPost('judul'),
+            'deskripsi'        => (string) $this->request->getPost('deskripsi'),
+        ], null);
+
+        return redirect()->to('/komplain')->with($res['ok'] ? 'success' : 'error', $res['message']);
+    }
+
+    public function detailKomplain(int $id)
+    {
+        $memberId = (int) session()->get('member_id');
+        $ticket   = (new ComplaintModel())->getWithDetail($id);
+        if (! $ticket || (int) ($ticket['member_id'] ?? 0) !== $memberId) {
+            return redirect()->to('/komplain')->with('error', 'Tiket komplain tidak ditemukan.');
+        }
+
+        return view('publik/komplain_detail', $this->getPublicViewData([
+            'title'      => 'Tiket ' . $ticket['nomor_tiket'] . ' — ' . (toko_profil()['nama_toko'] ?? 'Warung Kembar'),
+            'activeMenu' => 'komplain',
+            'ticket'     => $ticket,
+            'replies'    => (new ComplaintReplyModel())->getForTicket($id),
+        ]));
+    }
+
+    public function balasKomplain(int $id)
+    {
+        $memberId = (int) session()->get('member_id');
+        $ticket   = (new ComplaintModel())->find($id);
+        if (! $ticket || (int) ($ticket['member_id'] ?? 0) !== $memberId) {
+            return redirect()->to('/komplain')->with('error', 'Anda tidak memiliki akses ke tiket tersebut.');
+        }
+
+        $pesan = (string) $this->request->getPost('pesan');
+        $res   = (new ComplaintService())->replyTicket(
+            $id,
+            'member',
+            $memberId,
+            (string) session()->get('member_nama'),
+            $pesan,
+            null
+        );
+
+        return redirect()->to('/komplain/' . $id)->with($res['ok'] ? 'success' : 'error', $res['message']);
     }
 }

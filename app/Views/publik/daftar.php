@@ -34,6 +34,11 @@
                     <input type="text" name="no_hp" value="<?= esc(old('no_hp')) ?>" placeholder="08xxxxxxxxxx"
                            class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
                 </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold mb-1.5">Tanggal Lahir <span class="font-normal text-slate-400">(opsional, untuk voucher spesial ulang tahun)</span></label>
+                    <input type="date" name="tanggal_lahir" value="<?= esc(old('tanggal_lahir')) ?>"
+                           class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
+                </div>
             </div>
 
             <div>

@@ -210,10 +210,14 @@ class RfmAnalyticsModel
                 'email'         => $m['email'] ?? '',
                 'no_hp'         => $m['no_hp'] ?? '',
                 'alamat'        => $m['alamat'] ?? '',
-                'poin'          => (int) ($m['poin'] ?? 0),
-                'limit_bon'     => (int) ($m['limit_bon'] ?? 150000),
-                'sisa_bon'      => $bonMap[$mid] ?? 0,
-                'created_at'    => $m['created_at'] ?? null,
+                'poin'               => (int) ($m['poin'] ?? 0),
+                'limit_bon'          => (int) ($m['limit_bon'] ?? 150000),
+                'sisa_bon'           => $bonMap[$mid] ?? 0,
+                'tanggal_lahir'      => $m['tanggal_lahir'] ?? null,
+                'kategori_pelanggan' => ($m['kategori_pelanggan'] ?? '') !== '' ? $m['kategori_pelanggan'] : self::deriveCategory($freq, $monetary),
+                'pipeline_stage'     => ($m['pipeline_stage'] ?? '') !== '' ? $m['pipeline_stage'] : self::derivePipelineStage($freq, $monetary),
+                'pipeline_notes'     => $m['pipeline_notes'] ?? '',
+                'created_at'         => $m['created_at'] ?? null,
                 'recency_days'  => $recencyDay,
                 'last_order_at' => $lastOrder,
                 'frequency'     => $freq,
@@ -240,6 +244,28 @@ class RfmAnalyticsModel
         });
 
         return $result;
+    }
+
+    public static function deriveCategory(int $freq, int $monetary): string
+    {
+        if ($monetary >= 350000 || $freq >= 8) {
+            return 'VIP';
+        }
+        if ($freq >= 3 || $monetary >= 120000) {
+            return 'Loyal';
+        }
+        return 'Baru';
+    }
+
+    public static function derivePipelineStage(int $freq, int $monetary): string
+    {
+        if ($freq >= 3 || $monetary >= 120000) {
+            return 'loyal';
+        }
+        if ($freq >= 1) {
+            return 'deal';
+        }
+        return 'prospek';
     }
 
     public function getCustomerProfile(int $memberId): ?array
@@ -388,6 +414,62 @@ class RfmAnalyticsModel
             'kas_masuk_bulan'      => $kasBulanIni['total_masuk'],
             'kas_keluar_bulan'     => $kasBulanIni['total_keluar'],
             'estimasi_laba_bulan'  => $kasBulanIni['saldo_bersih'],
+        ];
+    }
+
+    /**
+     * 4 Indikator Analisis Pelanggan & Penjualan Utama.
+     */
+    public function getExecutiveIndicators(?array $matrix = null): array
+    {
+        $matrix ??= $this->getCustomerMatrix();
+        $monthStart = date('Y-m-01 00:00:00');
+        $monthEnd   = date('Y-m-t 23:59:59');
+
+        $newMembersMonth = (int) $this->db->table('members')
+            ->where('created_at >=', $monthStart)
+            ->where('created_at <=', $monthEnd)
+            ->countAllResults();
+
+        $activeSorted = $matrix;
+        usort($activeSorted, static function (array $a, array $b): int {
+            if ((int) $b['frequency'] !== (int) $a['frequency']) {
+                return (int) $b['frequency'] <=> (int) $a['frequency'];
+            }
+            return (int) $b['monetary'] <=> (int) $a['monetary'];
+        });
+        $mostActive = array_slice(array_filter($activeSorted, static fn ($m) => (int) $m['frequency'] > 0), 0, 5);
+
+        $topProducts = $this->db->table('pesanan_item pi')
+            ->select('pi.produk_id, pi.nmproduk, SUM(pi.qty) AS total_qty, SUM(pi.subtotal_item) AS total_omzet')
+            ->join('pesanan p', 'p.id = pi.pesanan_id', 'inner')
+            ->where('p.status', 'Selesai')
+            ->groupBy('pi.produk_id, pi.nmproduk')
+            ->orderBy('total_qty', 'DESC')
+            ->limit(5)
+            ->get()
+            ->getResultArray();
+
+        $cutoff30 = strtotime('-30 days');
+        $inactive = [];
+        foreach ($matrix as $row) {
+            if ($row['recency_days'] !== null && (int) $row['recency_days'] >= 30) {
+                $inactive[] = $row;
+            } elseif ($row['recency_days'] === null && ! empty($row['created_at'])) {
+                $createdTs = strtotime((string) $row['created_at']);
+                if ($createdTs !== false && $createdTs <= $cutoff30) {
+                    $inactive[] = $row;
+                }
+            }
+        }
+        usort($inactive, static fn ($a, $b) => ((int) ($b['recency_days'] ?? 999)) <=> ((int) ($a['recency_days'] ?? 999)));
+
+        return [
+            'pelanggan_baru_bulan_ini' => $newMembersMonth,
+            'pelanggan_paling_aktif'   => $mostActive,
+            'produk_paling_laku'       => $topProducts,
+            'pelanggan_pasif_30_hari'  => array_slice($inactive, 0, 8),
+            'total_pasif_30_hari'      => count($inactive),
         ];
     }
 

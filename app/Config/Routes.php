@@ -11,6 +11,10 @@ $routes->get('promo', 'Beranda::promo');
 $routes->get('ulasan', 'Beranda::ulasan');
 $routes->get('dokumentasi', 'Beranda::dokumentasi');
 $routes->get('qris-kode', 'Beranda::qrisSvg');
+$routes->get('kontak', 'OmnichannelController::kontak');
+$routes->post('kontak/kirim', 'OmnichannelController::kirimKontak');
+$routes->get('live-chat/poll', 'OmnichannelController::liveChatPoll');
+$routes->post('live-chat/kirim', 'OmnichannelController::liveChatKirim');
 
 // ===== Autentikasi Member =====
 $routes->get('member/login', 'MemberAuth::login');
@@ -46,6 +50,11 @@ $routes->group('', ['filter' => 'member_auth'], static function ($routes) {
     $routes->post('pesanan/terima/(:num)', 'Pesanan::terima/$1');
     $routes->post('pesanan/rating/(:num)', 'Pesanan::rating/$1');
     $routes->post('pesanan/batal/(:num)', 'Pesanan::batal/$1');
+
+    $routes->get('komplain', 'Beranda::komplain');
+    $routes->post('komplain/kirim', 'Beranda::kirimKomplain');
+    $routes->get('komplain/(:num)', 'Beranda::detailKomplain/$1');
+    $routes->post('komplain/balas/(:num)', 'Beranda::balasKomplain/$1');
 });
 
 // ===== Autentikasi Staff (Owner & Admin) =====
@@ -85,6 +94,32 @@ $routes->group('owner', ['filter' => ['auth', 'role:owner']], static function ($
     // CRM & Operasional
     $routes->get('pelanggan', 'OwnerController::pelanggan');
     $routes->get('pelanggan/(:num)', 'OwnerController::detailPelanggan/$1');
+    $routes->post('pelanggan/tambah', 'OwnerController::tambahPelanggan');
+    $routes->post('pelanggan/update/(:num)', 'OwnerController::updatePelanggan/$1');
+    $routes->post('pelanggan/hapus/(:num)', 'OwnerController::hapusPelanggan/$1');
+
+    $routes->get('interaksi', 'OwnerController::interaksi');
+    $routes->post('interaksi/simpan', 'OwnerController::simpanInteraksi');
+    $routes->post('interaksi/status/(:num)', 'OwnerController::updateInteraksi/$1');
+
+    $routes->get('pipeline', 'OwnerController::pipeline');
+    $routes->post('pipeline/update/(:num)', 'OwnerController::updatePipeline/$1');
+
+    $routes->get('komplain', 'OwnerController::komplain');
+    $routes->post('komplain/simpan', 'OwnerController::simpanKomplain');
+    $routes->get('komplain/(:num)', 'OwnerController::detailKomplain/$1');
+    $routes->post('komplain/balas/(:num)', 'OwnerController::balasKomplain/$1');
+    $routes->post('komplain/merge/(:num)', 'OwnerController::mergeKomplain/$1');
+
+    $routes->get('inbox', 'OwnerController::inbox');
+    $routes->post('inbox/simpan', 'OwnerController::simpanInbox');
+    $routes->post('inbox/balas/(:num)', 'OwnerController::balasInbox/$1');
+    $routes->post('inbox/tiket/(:num)', 'OwnerController::jadikanTiketInbox/$1');
+
+    $routes->get('otomatisasi', 'OwnerController::otomatisasi');
+    $routes->post('otomatisasi/simpan', 'OwnerController::simpanOtomatisasi');
+    $routes->post('otomatisasi/jalankan', 'OwnerController::jalankanOtomatisasi');
+    $routes->post('otomatisasi/kirim-manual', 'OwnerController::kirimOtomatisasiManual');
     $routes->get('keranjang', 'OwnerController::keranjang');
     $routes->get('keranjang/data', 'OwnerController::keranjangData');
     $routes->get('transaksi', 'OwnerController::transaksi');
@@ -114,6 +149,13 @@ $routes->group('owner', ['filter' => ['auth', 'role:owner']], static function ($
     $routes->post('target/simpan', 'OwnerController::simpanTarget');
     $routes->post('rfm-config/simpan', 'OwnerController::simpanRfmConfig');
     $routes->get('backup-db', 'OwnerController::backupDb');
+
+    // Kelola Staff & Log Aktivitas
+    $routes->get('staff', 'OwnerController::staff');
+    $routes->post('staff/simpan', 'OwnerController::simpanStaff');
+    $routes->post('staff/update/(:num)', 'OwnerController::updateStaff/$1');
+    $routes->post('staff/toggle/(:num)', 'OwnerController::toggleStaff/$1');
+    $routes->get('log-aktivitas', 'OwnerController::logAktivitas');
 });
 
 // ===== Panel Admin / Penjaga Warung (khusus role:admin) =====
@@ -151,6 +193,25 @@ $routes->group('admin', ['filter' => ['auth', 'role:admin']], static function ($
     $routes->get('pelanggan/(:num)', 'AdminController::detailPelanggan/$1');
     $routes->post('pelanggan/tambah', 'AdminController::tambahPelanggan');
     $routes->post('pelanggan/update/(:num)', 'AdminController::updatePelanggan/$1');
+    $routes->post('pelanggan/hapus/(:num)', 'AdminController::hapusPelanggan/$1');
+
+    $routes->get('interaksi', 'AdminController::interaksi');
+    $routes->post('interaksi/simpan', 'AdminController::simpanInteraksi');
+    $routes->post('interaksi/status/(:num)', 'AdminController::updateInteraksi/$1');
+
+    $routes->get('pipeline', 'AdminController::pipeline');
+    $routes->post('pipeline/update/(:num)', 'AdminController::updatePipeline/$1');
+
+    $routes->get('komplain', 'AdminController::komplain');
+    $routes->post('komplain/simpan', 'AdminController::simpanKomplain');
+    $routes->get('komplain/(:num)', 'AdminController::detailKomplain/$1');
+    $routes->post('komplain/balas/(:num)', 'AdminController::balasKomplain/$1');
+    $routes->post('komplain/merge/(:num)', 'AdminController::mergeKomplain/$1');
+
+    $routes->get('inbox', 'AdminController::inbox');
+    $routes->post('inbox/simpan', 'AdminController::simpanInbox');
+    $routes->post('inbox/balas/(:num)', 'AdminController::balasInbox/$1');
+    $routes->post('inbox/tiket/(:num)', 'AdminController::jadikanTiketInbox/$1');
 
     $routes->get('keranjang', 'AdminController::keranjang');
     $routes->get('keranjang/data', 'AdminController::keranjangData');
@@ -163,4 +224,38 @@ $routes->group('admin', ['filter' => ['auth', 'role:admin']], static function ($
 
     $routes->get('ulasan', 'AdminController::ulasan');
     $routes->post('ulasan/balas/(:num)', 'AdminController::balasUlasan/$1');
+
+    $routes->get('log-aktivitas', 'AdminController::logAktivitas');
+});
+
+// ===== Panel Customer Service & Sales (khusus role:cs) =====
+$routes->group('cs', ['filter' => ['auth', 'role:cs']], static function ($routes) {
+    $routes->get('dashboard', 'CsController::dashboard');
+
+    $routes->get('pelanggan', 'CsController::pelanggan');
+    $routes->get('pelanggan/(:num)', 'CsController::detailPelanggan/$1');
+    $routes->post('pelanggan/tambah', 'CsController::tambahPelanggan');
+    $routes->post('pelanggan/update/(:num)', 'CsController::updatePelanggan/$1');
+    $routes->post('pelanggan/hapus/(:num)', 'CsController::hapusPelanggan/$1');
+
+    $routes->get('interaksi', 'CsController::interaksi');
+    $routes->post('interaksi/simpan', 'CsController::simpanInteraksi');
+    $routes->post('interaksi/status/(:num)', 'CsController::updateInteraksi/$1');
+
+    $routes->get('pipeline', 'CsController::pipeline');
+    $routes->post('pipeline/update/(:num)', 'CsController::updatePipeline/$1');
+
+    $routes->get('komplain', 'CsController::komplain');
+    $routes->post('komplain/simpan', 'CsController::simpanKomplain');
+    $routes->get('komplain/(:num)', 'CsController::detailKomplain/$1');
+    $routes->post('komplain/balas/(:num)', 'CsController::balasKomplain/$1');
+    $routes->post('komplain/merge/(:num)', 'CsController::mergeKomplain/$1');
+
+    $routes->get('inbox', 'CsController::inbox');
+    $routes->post('inbox/simpan', 'CsController::simpanInbox');
+    $routes->post('inbox/balas/(:num)', 'CsController::balasInbox/$1');
+    $routes->post('inbox/tiket/(:num)', 'CsController::jadikanTiketInbox/$1');
+
+    $routes->get('transaksi/(:num)', 'CsController::detailTransaksi/$1');
+    $routes->get('log-aktivitas', 'CsController::logAktivitas');
 });

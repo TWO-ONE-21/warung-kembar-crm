@@ -67,7 +67,7 @@
                     </span>
                     <div class="hidden md:block text-left">
                         <p class="text-xs font-bold leading-tight max-w-28 truncate"><?= esc($staffNama ?? 'Staff') ?></p>
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-forest-700 dark:text-limebrand-400"><?= esc($staffRole ?? 'admin') ?></p>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-forest-700 dark:text-limebrand-400"><?= esc(role_label((string) ($staffRole ?? 'admin'))) ?></p>
                     </div>
                 </button>
 
