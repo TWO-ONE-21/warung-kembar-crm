@@ -502,30 +502,53 @@ class OwnerController extends BaseController
 
     public function kirimOtomatisasiManual()
     {
-        $memberId = (int) $this->request->getPost('member_id');
-        $subject  = trim((string) $this->request->getPost('subject'));
-        $pesan    = trim((string) $this->request->getPost('pesan'));
+        $targetMode  = (string) ($this->request->getPost('target_mode') ?: 'member');
+        $memberId    = (int) $this->request->getPost('member_id');
+        $customEmail = trim((string) $this->request->getPost('custom_email'));
+        $customName  = trim((string) $this->request->getPost('custom_name'));
+        $subject     = trim((string) $this->request->getPost('subject'));
+        $pesan       = trim((string) $this->request->getPost('pesan'));
 
-        $member = (new MemberModel())->find($memberId);
-        if (! $member || $subject === '' || $pesan === '') {
-            return redirect()->to(site_url('owner/otomatisasi'))->with('error', 'Pilih pelanggan dan isi subjek serta pesan email.');
+        if ($subject === '' || $pesan === '') {
+            return redirect()->to(site_url('owner/otomatisasi'))->with('error', 'Subjek dan isi pesan email wajib diisi.');
+        }
+
+        if ($targetMode === 'custom') {
+            if (! filter_var($customEmail, FILTER_VALIDATE_EMAIL)) {
+                return redirect()->to(site_url('owner/otomatisasi'))->with('error', 'Masukkan alamat email tujuan yang valid.');
+            }
+            $recipientEmail = $customEmail;
+            $recipientName  = $customName !== '' ? $customName : 'Pelanggan';
+            $logMemberId    = null;
+        } else {
+            $member = (new MemberModel())->find($memberId);
+            if (! $member) {
+                return redirect()->to(site_url('owner/otomatisasi'))->with('error', 'Pilih pelanggan member yang valid.');
+            }
+            $recipientEmail = (string) $member['email'];
+            $recipientName  = (string) $member['nama'];
+            $logMemberId    = $memberId;
         }
 
         $res = (new EmailDispatcher())->dispatch(
-            (string) $member['email'],
-            (string) $member['nama'],
+            $recipientEmail,
+            $recipientName,
             $subject,
             $subject,
             '<p>' . nl2br(htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8')) . '</p>',
             'manual_broadcast',
-            $memberId,
+            $logMemberId,
             (int) session()->get('staff_id'),
             site_url('promo'),
             'Lihat Promo Warung'
         );
 
-        ActivityLogger::record('manual_email', 'otomatisasi', 'Mengirim email personal ke ' . $member['nama'] . ' (' . $subject . ')');
+        ActivityLogger::record('manual_email', 'otomatisasi', 'Mengirim email personal ke ' . $recipientName . ' <' . $recipientEmail . '> (' . $subject . ')');
 
-        return redirect()->to(site_url('owner/otomatisasi'))->with($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Pesan email tercatat & siap dikirim ke ' . $member['email'] . '.' : ($res['error'] ?? 'Gagal mengirim email.'));
+        $successMsg = ($res['status'] ?? '') === 'sent'
+            ? 'Email berhasil dikirim via SMTP ke ' . $recipientEmail . '.'
+            : 'Pesan email tercatat di Outbox untuk ' . $recipientEmail . '.';
+
+        return redirect()->to(site_url('owner/otomatisasi'))->with($res['ok'] ? 'success' : 'error', $res['ok'] ? $successMsg : ($res['error'] ?? 'Gagal mengirim email.'));
     }
 }

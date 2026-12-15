@@ -89,17 +89,45 @@ $cfg = $config ?? [];
         </form>
 
         <form action="<?= site_url('owner/otomatisasi/kirim-manual') ?>" method="post"
+              x-data="{ targetMode: 'member' }"
               class="lg:col-span-6 rounded-2xl bg-white dark:bg-forest-900 border border-slate-200 dark:border-forest-800 p-5 space-y-3.5 text-xs shadow-sm h-fit">
             <?= csrf_field() ?>
-            <h3 class="font-extrabold text-sm border-b border-slate-100 dark:border-forest-800 pb-2">Kirim Email Penawaran Personal ke Pelanggan</h3>
+            <h3 class="font-extrabold text-sm border-b border-slate-100 dark:border-forest-800 pb-2">Kirim Email Penawaran Personal</h3>
             <div>
-                <label class="block font-bold mb-1">Pilih Pelanggan *</label>
-                <select name="member_id" required class="w-full px-3 py-2.5 rounded-xl bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
+                <label class="block font-bold mb-1.5">Tujuan Penerima *</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer transition"
+                           :class="targetMode === 'member' ? 'bg-limebrand-500/15 border-limebrand-500 text-forest-900 dark:text-limebrand-400 font-bold' : 'bg-forest-50 dark:bg-forest-950 border-slate-200 dark:border-forest-700'">
+                        <input type="radio" name="target_mode" value="member" x-model="targetMode" class="accent-forest-900">
+                        <span>Member Terdaftar</span>
+                    </label>
+                    <label class="flex items-center gap-2 px-3 py-2 rounded-xl border cursor-pointer transition"
+                           :class="targetMode === 'custom' ? 'bg-limebrand-500/15 border-limebrand-500 text-forest-900 dark:text-limebrand-400 font-bold' : 'bg-forest-50 dark:bg-forest-950 border-slate-200 dark:border-forest-700'">
+                        <input type="radio" name="target_mode" value="custom" x-model="targetMode" class="accent-forest-900">
+                        <span>Ketik Email Lain</span>
+                    </label>
+                </div>
+            </div>
+            <div x-show="targetMode === 'member'">
+                <label class="block font-bold mb-1">Pilih Pelanggan Member *</label>
+                <select name="member_id" :required="targetMode === 'member'" class="w-full px-3 py-2.5 rounded-xl bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
                     <option value="">-- Pilih Member --</option>
                     <?php foreach ($members ?? [] as $m): ?>
                         <option value="<?= (int) $m['id'] ?>"><?= esc($m['nama']) ?> (<?= esc($m['email']) ?>)</option>
                     <?php endforeach; ?>
                 </select>
+            </div>
+            <div x-show="targetMode === 'custom'" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold mb-1">Alamat Email Tujuan *</label>
+                    <input type="email" name="custom_email" :required="targetMode === 'custom'" placeholder="contoh@email.com"
+                           class="w-full px-3 py-2.5 rounded-xl bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
+                </div>
+                <div>
+                    <label class="block font-bold mb-1">Nama Penerima (Opsional)</label>
+                    <input type="text" name="custom_name" placeholder="Default: Pelanggan"
+                           class="w-full px-3 py-2.5 rounded-xl bg-forest-50 dark:bg-forest-950 border border-slate-200 dark:border-forest-700">
+                </div>
             </div>
             <div>
                 <label class="block font-bold mb-1">Subjek Email *</label>
